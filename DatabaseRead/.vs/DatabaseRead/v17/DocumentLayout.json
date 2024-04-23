@@ -1,0 +1,100 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\james\\source\\repos\\DatabaseRead\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{E2818CA6-259F-4AD6-BEC0-4C707C360FF1}|DatabaseRead.csproj|c:\\users\\james\\source\\repos\\databaseread\\methods\\getuserprofile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E2818CA6-259F-4AD6-BEC0-4C707C360FF1}|DatabaseRead.csproj|solutionrelative:methods\\getuserprofile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E2818CA6-259F-4AD6-BEC0-4C707C360FF1}|DatabaseRead.csproj|c:\\users\\james\\source\\repos\\databaseread\\modules\\userprofile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E2818CA6-259F-4AD6-BEC0-4C707C360FF1}|DatabaseRead.csproj|solutionrelative:modules\\userprofile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E2818CA6-259F-4AD6-BEC0-4C707C360FF1}|DatabaseRead.csproj|c:\\users\\james\\source\\repos\\databaseread\\controllers\\getuserprofilecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E2818CA6-259F-4AD6-BEC0-4C707C360FF1}|DatabaseRead.csproj|solutionrelative:controllers\\getuserprofilecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E2818CA6-259F-4AD6-BEC0-4C707C360FF1}|DatabaseRead.csproj|c:\\users\\james\\source\\repos\\databaseread\\startup.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E2818CA6-259F-4AD6-BEC0-4C707C360FF1}|DatabaseRead.csproj|solutionrelative:startup.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 374,
+          "SelectedChildIndex": 5,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{d78612c7-9962-4b83-95d9-268046dad23a}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{34e76e81-ee4a-11d0-ae2e-00a0c90fffc3}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "Startup.cs",
+              "DocumentMoniker": "C:\\Users\\james\\source\\repos\\DatabaseRead\\Startup.cs",
+              "RelativeDocumentMoniker": "Startup.cs",
+              "ToolTip": "C:\\Users\\james\\source\\repos\\DatabaseRead\\Startup.cs",
+              "RelativeToolTip": "Startup.cs",
+              "ViewState": "AQIAAAMAAAAAAAAAAAAAABYAAABXAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-04-23T17:21:12.18Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "getUserProfileController.cs",
+              "DocumentMoniker": "C:\\Users\\james\\source\\repos\\DatabaseRead\\Controllers\\getUserProfileController.cs",
+              "RelativeDocumentMoniker": "Controllers\\getUserProfileController.cs",
+              "ToolTip": "C:\\Users\\james\\source\\repos\\DatabaseRead\\Controllers\\getUserProfileController.cs",
+              "RelativeToolTip": "Controllers\\getUserProfileController.cs",
+              "ViewState": "AQIAAAMAAAAAAAAAAAAawBcAAAAoAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-04-23T17:14:26.872Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "getUserProfile.cs",
+              "DocumentMoniker": "C:\\Users\\james\\source\\repos\\DatabaseRead\\Methods\\getUserProfile.cs",
+              "RelativeDocumentMoniker": "Methods\\getUserProfile.cs",
+              "ToolTip": "C:\\Users\\james\\source\\repos\\DatabaseRead\\Methods\\getUserProfile.cs",
+              "RelativeToolTip": "Methods\\getUserProfile.cs",
+              "ViewState": "AQIAADAAAAAAAAAAAAAYwCQAAABbAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-04-23T16:57:49.307Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "userProfile.cs",
+              "DocumentMoniker": "C:\\Users\\james\\source\\repos\\DatabaseRead\\Modules\\userProfile.cs",
+              "RelativeDocumentMoniker": "Modules\\userProfile.cs",
+              "ToolTip": "C:\\Users\\james\\source\\repos\\DatabaseRead\\Modules\\userProfile.cs",
+              "RelativeToolTip": "Modules\\userProfile.cs",
+              "ViewState": "AQIAAAAAAAAAAAAAAAAAAAgAAAAVAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-04-23T17:02:05.59Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
