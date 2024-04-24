@@ -15,7 +15,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("DatabaseRead")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1bd2367697c5ec69634aa3d653ae8e6f18fbfebd")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ba0a079907dfd2b0017ea2a9d18fb6d33f19d9fe")]
 [assembly: System.Reflection.AssemblyProductAttribute("DatabaseRead")]
 [assembly: System.Reflection.AssemblyTitleAttribute("DatabaseRead")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
