@@ -24,7 +24,7 @@ namespace DatabaseRead.Methods
 			{
 				this._connection = new MySqlConnection(this._connectionString);
 				await this._connection.OpenAsync();
-				string sqlQuery = $"SELECT * from messages where sender_id = {senderId} AND receiver_id = {recepeintId} ORDER BY date LIMIT 1 ";
+				string sqlQuery = $"SELECT * from messages where sender_id = {senderId} AND receiver_id = {recepeintId} ORDER BY date DESC LIMIT 1 ";
 
 
 				using (MySqlCommand command = new MySqlCommand(sqlQuery, this._connection))
@@ -39,8 +39,8 @@ namespace DatabaseRead.Methods
 							while (reader.Read())
 							{
 
-								message.sender_id = reader.GetInt32(0);
-								message.recipient_id = reader.GetInt32(1);
+								message.senderId = reader.GetInt32(0);
+								message.receiverId = reader.GetInt32(1);
 								message.content = reader.GetString(2);
 								message.date = reader.GetDateTime(3);
 
@@ -72,11 +72,11 @@ namespace DatabaseRead.Methods
 				string sqlQuery = "hallo";
 				if (count != null)
 				{
-					sqlQuery = $"SELECT * from messages where sender = {senderId} AND receiver = {recepeintId} ORDER BY date LIMIT {count} ";
+					sqlQuery = $"SELECT * from messages where sender_id = {senderId} AND receiver_id = {recepeintId} ORDER BY date LIMIT {count} ";
 				}
 				else
 				{
-					sqlQuery = $"SELECT * from messages where sender = {senderId} AND receiver = {recepeintId} ORDER BY date LIMIT 1 ";
+					sqlQuery = $"SELECT * from messages where sender_id = {senderId} AND receiver_id = {recepeintId} ORDER BY date LIMIT 1 ";
 				}
 
 				using (MySqlCommand command = new MySqlCommand(sqlQuery, this._connection))
@@ -90,8 +90,8 @@ namespace DatabaseRead.Methods
 							while (reader.Read())
 							{
 								Message message = new Message();
-								message.sender_id = reader.GetInt32(2);
-								message.recipient_id = reader.GetInt32(3);
+								message.senderId = reader.GetInt32(2);
+								message.receiverId = reader.GetInt32(3);
 								message.content = reader.GetString(2);
 								message.date = reader.GetDateTime(4);
 								messages.Add(message);
