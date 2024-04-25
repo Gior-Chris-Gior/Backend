@@ -1,4 +1,5 @@
-﻿namespace DatabaseRead.Modules
+﻿using MySql.Data;
+namespace DatabaseRead.Modules
 {
     public class user
     {
@@ -9,6 +10,6 @@
         public int role;
         public string name;
         public string lastname;
-        public string dateOfBirth;
+        public MySql.Data.Types.MySqlDateTime dateOfBirth;
     }
 }
