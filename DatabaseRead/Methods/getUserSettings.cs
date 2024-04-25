@@ -35,7 +35,6 @@ namespace DatabaseRead.Methods
                         // Check if the reader has rows
                         if (reader.HasRows)
                         {
-                            // Iterate through the rows
                             while (reader.Read())
                             {
                                 user user = new user();

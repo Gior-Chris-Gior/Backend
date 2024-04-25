@@ -10,7 +10,7 @@ namespace DatabaseRead.Controllers
     public class getUserProfileController : ControllerBase
     {
         [HttpGet]
-        public async Task<IActionResult> getUserProfile(string connectionString,int userId)
+        public async Task<IActionResult> GetUserProfile(string connectionString, int userId)
         {
             userProfile profileToReturn = new userProfile();
             getUserProfile request = new getUserProfile(connectionString);
