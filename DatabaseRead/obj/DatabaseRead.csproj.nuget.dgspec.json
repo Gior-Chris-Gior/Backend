@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\james\\source\\repos\\DatabaseRead\\DatabaseRead.csproj": {}
+    "C:\\Users\\gbakas\\Source\\Repos\\Backend\\DatabaseRead\\DatabaseRead.csproj": {}
   },
   "projects": {
-    "C:\\Users\\james\\source\\repos\\DatabaseRead\\DatabaseRead.csproj": {
+    "C:\\Users\\gbakas\\Source\\Repos\\Backend\\DatabaseRead\\DatabaseRead.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\james\\source\\repos\\DatabaseRead\\DatabaseRead.csproj",
+        "projectUniqueName": "C:\\Users\\gbakas\\Source\\Repos\\Backend\\DatabaseRead\\DatabaseRead.csproj",
         "projectName": "DatabaseRead",
-        "projectPath": "C:\\Users\\james\\source\\repos\\DatabaseRead\\DatabaseRead.csproj",
-        "packagesPath": "C:\\Users\\james\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\james\\source\\repos\\DatabaseRead\\obj\\",
+        "projectPath": "C:\\Users\\gbakas\\Source\\Repos\\Backend\\DatabaseRead\\DatabaseRead.csproj",
+        "packagesPath": "C:\\Users\\gbakas\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\gbakas\\Source\\Repos\\Backend\\DatabaseRead\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\james\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\gbakas\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
@@ -22,6 +22,7 @@
         ],
         "sources": {
           "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "http://nuget.dev-srv2.local/nuget": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
