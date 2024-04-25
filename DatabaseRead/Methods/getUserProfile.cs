@@ -18,15 +18,8 @@ namespace DatabaseRead.Methods
     
 
         }
-
-
-        
-
-
         public async Task<userProfile> getProfile(int userId)
         {
-
-            
             try
             {
                 this._connection= new MySqlConnection(this._connectionString);
@@ -74,12 +67,6 @@ namespace DatabaseRead.Methods
 
 
         }
-
-
-
-
-
-       
     }
 }
 
