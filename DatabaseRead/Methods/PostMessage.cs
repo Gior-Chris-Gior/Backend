@@ -20,11 +20,10 @@ namespace DatabaseRead.Methods
 				using (MySqlConnection connection = new MySqlConnection(this._connectionString))
 				{
 					connection.Open();
-					string query = "INSERT INTO messages (id, content, senderId, receiverId, date) " +
-								   "VALUES (@id, @content, @senderId, @recipientId, @date)";
+					string query = "INSERT INTO messages (sender_id, receiver_id, content, date) " +
+								   "VALUES (@senderId, @receiverId, @content, @date)";
 					using (MySqlCommand command = new MySqlCommand(query, connection))
 					{
-						command.Parameters.AddWithValue("@id", 2);
 						command.Parameters.AddWithValue("@senderId", this._message.senderId);
 						command.Parameters.AddWithValue("@receiverId", this._message.receiverId);
 						command.Parameters.AddWithValue("@content", this._message.content);
