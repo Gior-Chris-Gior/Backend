@@ -9,18 +9,18 @@ namespace DatabaseRead.Controllers
 	public class GetMessageController : ControllerBase
 	{
 		[HttpGet]
-		public async Task<IActionResult> GetMessage(string connectionString, int userId, int userId1)
+		public async Task<IActionResult> GetMessage(string connectionString, int senderId, int receiverId)
 		{
 			Message messageToReturn = new Message();
 			GetConvo request = new GetConvo(connectionString);
-			messageToReturn = await request.GetLastMessage(userId, userId1);
+			messageToReturn = await request.GetLastMessage(senderId, receiverId);
 			if (messageToReturn != null)
 			{
 				return Ok(JsonConvert.SerializeObject(messageToReturn));
 			}
 			else
 			{
-				return BadRequest(null);
+				return NotFound(JsonConvert.SerializeObject(null));
 			}
 		}
 	}
@@ -29,11 +29,11 @@ namespace DatabaseRead.Controllers
 	public class getConversationController : ControllerBase
 	{
 		[HttpGet]
-		public async Task<IActionResult> getConveersation(string connectionString, int userId, int userId1, int count)
+		public async Task<IActionResult> getConveersation(string connectionString, int senderId, int receiverId, int count)
 		{
 			List<Message> messages = new List<Message>();
 			GetConvo request = new GetConvo(connectionString);
-			messages = await request.GetConversation(userId, userId1, count);
+			messages = await request.GetConversation(senderId, receiverId, count);
 
 			if (messages != null)
 			{

@@ -61,7 +61,7 @@ namespace DatabaseRead.Methods
 
 		}
 
-
+		//to fetch whole convo and not one died parts, giorgouls is a bombastic side eye
 		public async Task<List<Message>> GetConversation(int senderId, int recepeintId, int? count)
 		{
 			List<Message> messages = new List<Message>();
