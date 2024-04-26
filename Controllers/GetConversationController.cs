@@ -1,8 +1,8 @@
-﻿using DatabaseRead.Methods;
-using DatabaseRead.Modules;
+﻿using Backend.Methods;
+using Backend.Modules;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
-namespace DatabaseRead.Controllers
+namespace Backend.Controllers
 {
 	[ApiController]
 	[Route("/getMessage")]

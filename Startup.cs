@@ -1,5 +1,5 @@
-﻿using DatabaseRead.Modules;
-using DatabaseRead.Methods;
+﻿using Backend.Modules;
+using Backend.Methods;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;

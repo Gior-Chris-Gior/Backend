@@ -1,5 +1,5 @@
 ﻿
-namespace DatabaseRead.Modules
+namespace Backend.Modules
 {
 	public class Message
 	{

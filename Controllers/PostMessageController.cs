@@ -1,9 +1,9 @@
-﻿using DatabaseRead.Methods;
-using DatabaseRead.Modules;
+﻿using Backend.Methods;
+using Backend.Modules;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using System.Text.Json.Nodes;
-namespace DatabaseRead.Controllers
+namespace Backend.Controllers
 {
 
 	[ApiController]

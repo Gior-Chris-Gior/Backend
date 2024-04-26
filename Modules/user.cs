@@ -1,5 +1,5 @@
 ﻿using MySql.Data;
-namespace DatabaseRead.Modules
+namespace Backend.Modules
 {
     public class user
     {

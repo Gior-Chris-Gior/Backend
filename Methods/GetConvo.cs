@@ -1,10 +1,10 @@
 
-using DatabaseRead.Modules;
+using Backend.Modules;
 using MySql.Data.MySqlClient;
 
 
 
-namespace DatabaseRead.Methods
+namespace Backend.Methods
 
 {
 	public class GetConvo

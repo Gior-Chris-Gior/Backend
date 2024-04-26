@@ -1,9 +1,9 @@
-﻿using DatabaseRead.Modules;
-using DatabaseRead.Methods;
+﻿using Backend.Modules;
+using Backend.Methods;
 using Microsoft.AspNetCore.Mvc;
 using MySql.Data.MySqlClient;
 using Newtonsoft.Json;
-namespace DatabaseRead.Controllers
+namespace Backend.Controllers
 {
     [ApiController]
     [Route("/getUserSettings")]

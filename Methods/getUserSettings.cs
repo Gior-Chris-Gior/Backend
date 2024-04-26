@@ -1,7 +1,7 @@
 ﻿using MySql.Data.MySqlClient;
-using DatabaseRead.Modules;
+using Backend.Modules;
 using System.Drawing.Printing;
-namespace DatabaseRead.Methods
+namespace Backend.Methods
 {
     public class getUserSettings
     {

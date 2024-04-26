@@ -1,8 +1,8 @@
 ﻿using MySql.Data.MySqlClient;
 using MySql.Data;
-using DatabaseRead.Modules;
+using Backend.Modules;
 using System.Drawing.Printing;
-namespace DatabaseRead.Methods
+namespace Backend.Methods
 {
     public class getUserProfile
     {
