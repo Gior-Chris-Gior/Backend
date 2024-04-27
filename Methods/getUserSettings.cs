@@ -18,7 +18,7 @@ namespace Backend.Methods
 
         }
 
-        public async Task<user?> getUser(int userId)
+        public async Task<User?> getUser(int userId)
         {
             try
             {
@@ -37,7 +37,7 @@ namespace Backend.Methods
                         {
                             while (reader.Read())
                             {
-                                user user = new user();
+                                User user = new User();
                                 user.id = reader.GetInt32(0);
                                 user.password = reader.GetString(1);
                                 user.email = reader.GetString(2);

@@ -1,6 +1,6 @@
 ﻿namespace Backend.Modules
 {
-    public class userProfile
+    public class UserProfile
     {
         public int userId { get; set; }
         public string profileDescription { get; set; }
