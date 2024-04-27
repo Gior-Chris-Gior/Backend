@@ -1,7 +1,7 @@
 TODO: till meet again 
-GIOR mikrh fwkia (giorgoul) --  1) connection string global, 2) correct github
-CHRIS BIG FWKIA -- user_role get endpoint
-GIWR MEGALH FWKIA -- middleware don't crash
+GIOR mikrh fwkia (giorgoul) --  1) connection string global 2) get_friends_request
+CHRIS BIG FWKIA -- user_login
+GIWR MEGALH FWKIA -- middleware don't crash, signup
 
 use postman
 
@@ -19,8 +19,8 @@ user_role (int user_id) -> role id  GET -- Till friday chris big fwkia
 Proffesionals-endpoints
 --------------------------------------------------------------
 session login:
-user_login(string username, string pw) -> (cookie )logged in      POST //extra ui page, forgot un, login with email!!!
-
+user_login(string username, string pw) -> (cookie )logged in      GET //extra ui page, forgot un, login with email!!!
+userRole(userid) -> getUserRole Done
 
 sign_up/new user:
 sing_up (username, pw, phone, ..., etc...) -> user_id, status_code
