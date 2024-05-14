@@ -14,6 +14,7 @@ namespace Backend.Controllers
 			Message messageToReturn = new Message();
 			GetConvo request = new GetConvo(connectionString);
 			messageToReturn = await request.GetLastMessage(senderId, receiverId);
+
 			if (messageToReturn != null)
 			{
 				return Ok(JsonConvert.SerializeObject(messageToReturn));
