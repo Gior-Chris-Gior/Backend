@@ -2,7 +2,7 @@ TODO: till meet again (17.05.2024)
 ALL :  connection string global
 GIOR mikrh fwkia (giorgoul) --  1) get friends list 2)send authenticastion jwt docs --hash (password)
 CHRIS BIG FWKIA -- user_role get endpoint (half done)
-GIWR MEGALH FWKIA -- middleware don't crash 2) user_Has_friends 3)application configuration
+GIWR MEGALH FWKIA -- middleware don't crash 2) user_Has_friends 3)application configuration 4)gamhse me middleware
 
 use postman
 
