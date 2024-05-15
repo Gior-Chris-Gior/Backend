@@ -1,4 +1,4 @@
-using Backend.Middleware.Middleware;
+using Backend.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +12,7 @@ builder.Services.AddSwaggerGen();
 var app = builder.Build();
 
 app.UseDontCrashMiddleware();
+app.UseTokenVerificationMiddleware();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
