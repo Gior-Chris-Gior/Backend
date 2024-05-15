@@ -1,4 +1,4 @@
-﻿using Backend.Middleware.Middleware;
+﻿using Backend.Middleware;
 
 namespace DatabaseCommunication
 {
@@ -23,7 +23,9 @@ namespace DatabaseCommunication
 
 		public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
 		{
+			app.UseTokenVerificationMiddleware();
 			app.UseDontCrashMiddleware();
+
 
 			if (env.IsDevelopment())
 			{
