@@ -1,28 +1,38 @@
-﻿using Backend.Modules;
+﻿using Backend.Interfaces;
 using Backend.Methods;
+using Backend.Modules;
 using Microsoft.AspNetCore.Mvc;
-using MySql.Data.MySqlClient;
 using Newtonsoft.Json;
 namespace Backend.Controllers
 {
-    [ApiController]
-    [Route("/getUserProfile")]
-    public class getUserProfileController : ControllerBase
-    {
-        [HttpGet]
-        public async Task<IActionResult> GetUserProfile(string connectionString, int userId)
-        {
-            userProfile profileToReturn = new userProfile();
-            getUserProfile request = new getUserProfile(connectionString);
-            profileToReturn = await request.getProfile(userId);
-            if(profileToReturn != null)
-            {
-                return Ok(JsonConvert.SerializeObject(profileToReturn));
-            }
-            else
-            {
-                return BadRequest(null);
-            }
-        }
-    }
+	[ApiController]
+	[Route("/getUserProfile")]
+	public class getUserProfileController : ControllerBase
+	{
+		//private IApplicationConfiguration appConfig;
+		private string connectionString;
+
+		public getUserProfileController(IApplicationConfiguration appConfig)
+		{
+			//appConfig = appConfig;
+			connectionString = appConfig.ConnectionString;
+
+		}
+
+		[HttpGet]
+		public async Task<IActionResult> GetUserProfile(int userId)
+		{
+			userProfile profileToReturn = new userProfile();
+			getUserProfile request = new getUserProfile(this.connectionString);
+			profileToReturn = await request.getProfile(userId);
+			if (profileToReturn != null)
+			{
+				return Ok(JsonConvert.SerializeObject(profileToReturn));
+			}
+			else
+			{
+				return BadRequest(null);
+			}
+		}
+	}
 }
