@@ -3,6 +3,7 @@
 
 	public class TokenVerificationMiddleware
 	{
+		//TODO: DECODE TOKEN AND CHECK IF IT CORRESPONDS TO THE USER
 		private readonly RequestDelegate _next;
 
 		public TokenVerificationMiddleware(RequestDelegate next)
