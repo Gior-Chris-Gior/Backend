@@ -7,10 +7,10 @@ namespace Backend.Controllers
 {
     [ApiController]
     [Route("/getUserSettings")]
-    public class getUserSettingsController : ControllerBase
+    public class gUserLoginController : ControllerBase
     {
         [HttpGet]
-        public async Task<IActionResult> getUserSettings(string connectionString, int userId)
+        public async Task<IActionResult> UserLogin(string connectionString, int userId)
         {
             User userToReturn = new User();
             getUserSettings request = new getUserSettings(connectionString);
