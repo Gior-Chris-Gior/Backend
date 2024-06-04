@@ -2,16 +2,15 @@
 TODO Notes:
 ------------------------------------------------------------------------------------------------
 
-	TODO: till meet again (17.05.2024)
- 	 GENERAL: application configuration ->fix path in Application Configuration Class
+	TODO: till meet again (07.06.2024 11:00?)
+ 	 GENERAL: application configuration ->fix path in Application Configuration Class PR 50Cent (0.5)
    
-	ALL :  connection string global
-	GIOR mikrh fwkia (giorgoul) --  1) get friends list 2)send authenticastion jwt docs --hash (password)
-	CHRIS BIG FWKIA -- 
+	GIOR mikrh fwkia (giorgoul) --  1) get friends list 2)implement authenticastion jwt docs --hash (password)
+	CHRIS BIG FWKIA -- 1) sign_up
 	GIWR MEGALH FWKIA --1) user_Has_friends 
 
 	use postman
-
+	============================================================================================================
 	Backend_endpoints
 
 	Generall endpoints:
@@ -26,11 +25,11 @@ TODO Notes:
 	Proffesionals-endpoints
 	--------------------------------------------------------------
 	session login:
-	user_login(string username, string pw) -> (cookie )logged in      GET //extra ui page, forgot un, login with email!!!
-	userRole(userid) -> getUserRole Done
+	user_login(string username, string pw) -> (cookie )logged in      GET //extra ui page, forgot un, login with email!!! HALF_DONE, BLOCKED, AWAITS JWS COOKIE IMPLEMENTATION
+	userRole(userid) -> getUserRole DONE
 
 	sign_up/new user:
-	sing_up (username, pw, phone, ..., etc...) -> user_id, status_code
+	sing_up (username, pw, phone, ..., etc...) -> status_code chris BIG FWKIA
 	comment: authnetication and checks not an endpoint (happens just in backend)
 
 
