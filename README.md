@@ -3,10 +3,12 @@ TODO Notes:
 ------------------------------------------------------------------------------------------------
 
 	TODO: till meet again (17.05.2024)
+ 	 GENERAL: application configuration ->fix path in Application Configuration Class
+   
 	ALL :  connection string global
 	GIOR mikrh fwkia (giorgoul) --  1) get friends list 2)send authenticastion jwt docs --hash (password)
-	CHRIS BIG FWKIA -- user_role get endpoint (half done)
-	GIWR MEGALH FWKIA -- middleware don't crash 2) user_Has_friends 3)application configuration 4)gamhse me middleware
+	CHRIS BIG FWKIA -- 
+	GIWR MEGALH FWKIA --1) user_Has_friends 
 
 	use postman
 
