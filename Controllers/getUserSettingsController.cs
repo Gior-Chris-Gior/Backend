@@ -1,28 +1,36 @@
-﻿using Backend.Modules;
+﻿using Backend.Interfaces;
 using Backend.Methods;
+using Backend.Modules;
 using Microsoft.AspNetCore.Mvc;
-using MySql.Data.MySqlClient;
 using Newtonsoft.Json;
 namespace Backend.Controllers
 {
-    [ApiController]
-    [Route("/getUserSettings")]
-    public class getUserSettingsController : ControllerBase
-    {
-        [HttpGet]
-        public async Task<IActionResult> getUserSettings(string connectionString, int userId)
-        {
-            user userToReturn = new user();
-            getUserSettings request = new getUserSettings(connectionString);
-            userToReturn = await request.getUser(userId);
-            if(userToReturn != null)
-            {
-                return Ok(JsonConvert.SerializeObject(userToReturn));
-            }
-            else
-            {
-                return BadRequest(null);
-            }
-        }
-    }
+	[ApiController]
+	[Route("/getUserSettings")]
+	public class getUserSettingsController : ControllerBase
+	{
+		private IApplicationConfiguration appConfig;
+		private string connectionString;
+
+		public getUserSettingsController(IApplicationConfiguration appConfig)
+		{
+			this.appConfig = appConfig;
+			connectionString = this.appConfig.ConnectionString;
+		}
+		[HttpGet]
+		public async Task<IActionResult> getUserSettings(int userId)
+		{
+			user userToReturn = new user();
+			getUserSettings request = new getUserSettings(connectionString);
+			userToReturn = await request.getUser(userId);
+			if (userToReturn != null)
+			{
+				return Ok(JsonConvert.SerializeObject(userToReturn));
+			}
+			else
+			{
+				return BadRequest(null);
+			}
+		}
+	}
 }
