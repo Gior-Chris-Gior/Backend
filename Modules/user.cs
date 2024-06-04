@@ -1,7 +1,7 @@
 ﻿using MySql.Data;
 namespace Backend.Modules
 {
-    public class user
+    public class User
     {
         public int id;
         public string password;

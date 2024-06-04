@@ -20,7 +20,7 @@ namespace Backend.Controllers
 		[HttpGet]
 		public async Task<IActionResult> getUserSettings(int userId)
 		{
-			user userToReturn = new user();
+			User userToReturn = new User();
 			getUserSettings request = new getUserSettings(connectionString);
 			userToReturn = await request.getUser(userId);
 			if (userToReturn != null)
