@@ -18,7 +18,7 @@ namespace Backend.Methods
     
 
         }
-        public async Task<UserProfile> getProfile(int userId)
+        public async Task<userProfile> getProfile(int userId)
         {
             try
             {
@@ -39,7 +39,7 @@ namespace Backend.Methods
                             while (reader.Read())
                             {
 
-                                UserProfile userProfile = new UserProfile();
+                                userProfile userProfile = new userProfile();
                                 userProfile.profileDescription = reader.GetString(0);
                                 userProfile.studies = reader.GetString(1);
                                 userProfile.experience = reader.GetString(2);

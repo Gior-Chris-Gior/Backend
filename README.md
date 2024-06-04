@@ -1,7 +1,8 @@
-TODO: till meet again 
-GIOR mikrh fwkia (giorgoul) --  1) connection string global 2) get_friends_request
-CHRIS BIG FWKIA -- user_login
-GIWR MEGALH FWKIA -- middleware don't crash, signup
+TODO: till meet again (17.05.2024)
+ALL :  connection string global
+GIOR mikrh fwkia (giorgoul) --  1) get friends list 2)send authenticastion jwt docs --hash (password)
+CHRIS BIG FWKIA -- user_role get endpoint (half done)
+GIWR MEGALH FWKIA -- middleware don't crash 2) user_Has_friends 3)application configuration 4)gamhse me middleware
 
 use postman
 
@@ -32,11 +33,11 @@ interact in community:
 --------------------------------------------------------------
 
 friends:
-user_has_friends(int id) -> list<int> friends  GET
+user_has_friends(int id) -> list<int> friends  GET  /ASSIGNED TO BIG FWKIA GIOR
 send_firend_request (int id, int id1) -> status_code  POST
 accept_friend_request (int id, int id1) -> status_code POST
 decline_firend_request (int id, int id1) -> status_code POST
-get_friend_requests (int user_id) -> List<user_id> active friends request
+get_friend_requests (int user_id) -> List<user_id> active friends request /ASSIGNED TO MIKRH FWKIA GIOR
 
 messages:
 post_message(int sender_user, int receiver_user, content, date (always now)) -> status_code , send_notification POST HALF_DONE

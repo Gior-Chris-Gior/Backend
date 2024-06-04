@@ -12,7 +12,7 @@ namespace Backend.Controllers
         [HttpGet]
         public async Task<IActionResult> UserLogin(string connectionString, int userId)
         {
-            User userToReturn = new User();
+            user userToReturn = new user();
             getUserSettings request = new getUserSettings(connectionString);
             userToReturn = await request.getUser(userId);
             if(userToReturn != null)

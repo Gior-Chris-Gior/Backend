@@ -12,7 +12,7 @@ namespace Backend.Controllers
         [HttpGet]
         public async Task<IActionResult> GetUserProfile(string connectionString, int userId)
         {
-            UserProfile profileToReturn = new UserProfile();
+            userProfile profileToReturn = new userProfile();
             getUserProfile request = new getUserProfile(connectionString);
             profileToReturn = await request.getProfile(userId);
             if(profileToReturn != null)
