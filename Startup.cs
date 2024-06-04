@@ -1,5 +1,8 @@
-﻿using Backend.Configuration;
+
+using Backend.Configuration;
 using Backend.Interfaces;
+using Backend.Middleware;
+
 
 namespace DatabaseCommunication
 {
@@ -16,7 +19,9 @@ namespace DatabaseCommunication
 		{
 			// Register the database connection service as a singleton
 			//services.AddSingleton<IDatabaseConnectService, DatabaseConnectService>();
+
 			services.AddSingleton<IApplicationConfiguration, ApplicationConfiguration>();
+
 			services.AddControllers();
 		}
 
@@ -24,6 +29,11 @@ namespace DatabaseCommunication
 
 		public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
 		{
+
+			app.UseTokenVerificationMiddleware();
+			app.UseDontCrashMiddleware();
+
+
 			if (env.IsDevelopment())
 			{
 				app.UseDeveloperExceptionPage();
@@ -35,6 +45,10 @@ namespace DatabaseCommunication
 			{
 				endpoints.MapControllers();
 			});
+
+
+
+
 		}
 	}
 }
