@@ -162,7 +162,7 @@ namespace Backend.Methods
 
 		/// <summary>
 		/// returns the active friend requests towards the user
-		/// TRUE TO ACCEPT, FALSE TO REJECT -> 0 success, 1 sql denial,  3 internal error
+		/// TRUE TO ACCEPT, FALSE TO REJECT -> 0 success, 1 sql denial,  2 internal error
 		/// </summary>
 		public async Task<int> HandleRequest(int userId, int userId1, bool handle)
 		{
@@ -200,7 +200,7 @@ namespace Backend.Methods
 			catch (Exception ex)
 			{
 				Console.WriteLine(ex.ToString());
-				return 3; // Internal error
+				return 2; // Internal error
 			}
 			finally
 			{
@@ -211,5 +211,45 @@ namespace Backend.Methods
 			}
 		}
 
+		/// <summary>
+		/// RETURNS 1 if succes, 2 if alreay exists, 3 if internal error
+		/// </summary>
+		public async Task<int> SendFriendRequest(int userId, int userId2)
+		{
+			try
+			{
+				this._connection = new MySqlConnection(this._connectionString);
+				await this._connection.OpenAsync();
+
+				// Check if the friend request already exists
+				string checkQuery = $"SELECT COUNT(*) FROM friend_requests WHERE user_id = {userId} AND other_id = {userId2}";
+				MySqlCommand checkCommand = new MySqlCommand(checkQuery, this._connection);
+				int existingRequests = Convert.ToInt32(await checkCommand.ExecuteScalarAsync());
+
+				if (existingRequests > 0)
+				{
+					return 2; // Request already exists
+				}
+
+				// Insert the friend request
+				string insertQuery = $"INSERT INTO friend_requests (user_id, other_id) VALUES ({userId}, {userId2})";
+				MySqlCommand insertCommand = new MySqlCommand(insertQuery, this._connection);
+				int rowsAffected = await insertCommand.ExecuteNonQueryAsync();
+
+				return 1; // Return true if at least one row was affected
+			}
+			catch (Exception ex)
+			{
+				Console.WriteLine(ex.ToString());
+				return 3; // Failed to send friend request
+			}
+			finally
+			{
+				if (this._connection != null && this._connection.State == ConnectionState.Open)
+				{
+					this._connection.Close();
+				}
+			}
+		}
 	}
 }

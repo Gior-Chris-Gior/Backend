@@ -37,12 +37,11 @@ TODO Notes:
 	interact in community:
 	--------------------------------------------------------------
 
-	friends:
-	user_has_friends(int id) -> list<int> friends  GET  /ASSIGNED TO BIG FWKIA GIOR
-	send_firend_request (int id, int id1) -> status_code  POST
-	accept_friend_request (int id, int id1) -> status_code POST
-	decline_firend_request (int id, int id1) -> status_code POST
-	get_friend_requests (int user_id) -> List<user_id> active friends request /ASSIGNED TO MIKRH FWKIA GIOR
+	friends: -> IMPLEMENTED THE FRIENDS_SERVICE, BOTH METHODS AND CONTROLLERS_
+	user_has_friends(int id) -> list<int> friends  GET  HALF DONE
+	send_firend_request (int id, int id1) -> status_code  POST NOT HALF DONE
+	handle_friend_request (int id, int id1, bool handle) -> status_code POST HALF DONE
+	get_friend_requests (int user_id) -> List<user_id> active friends request HALF DONE
 
 	messages:
 	post_message(int sender_user, int receiver_user, content, date (always now)) -> status_code , send_notification POST HALF_DONE
