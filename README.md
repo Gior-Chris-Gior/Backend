@@ -7,7 +7,7 @@ TODO Notes:
    
 	GIOR mikrh fwkia (giorgoul) --  1) get friends list 2)implement authenticastion jwt docs --hash (password)
 	CHRIS BIG FWKIA -- 1) sign_up
-	GIWR MEGALH FWKIA --1) user_Has_friends 
+	GIWR MEGALH FWKIA --1) user_Has_friends DONE 2) remianing friends service strucutre --help querreis from giwr small fwkia
 
 	use postman
 	============================================================================================================

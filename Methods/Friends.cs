@@ -22,7 +22,6 @@ namespace Backend.Methods
 
 		/// <summary>
 		/// returns a friends list, please check querry
-		/// list when ok, null when internal error, 000000 as single key when user has no freinds but no error occured
 		/// </summary>
 		public async Task<List<int>> FriendsList(int userId)
 		{
