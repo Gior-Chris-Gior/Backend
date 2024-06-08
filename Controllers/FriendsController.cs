@@ -5,7 +5,7 @@ using Newtonsoft.Json;
 namespace Backend.Controllers
 {
 	[ApiController]
-	[Route("/getUserProfile")]
+	[Route("/friendsWithBenefits/[controller]")]
 	public class FriendsController : ControllerBase
 	{
 		//private IApplicationConfiguration appConfig;
@@ -19,20 +19,21 @@ namespace Backend.Controllers
 			service = new Friends(this.connectionString);
 		}
 
-		[HttpGet]
+		[HttpGet("/userFriends")]
 		public async Task<IActionResult> UsersFriends(int id)
 		{
 			List<int> friendsList = new List<int>();
 			friendsList = await service.FriendsList(id);
 			if (friendsList != null)
 			{
-				if (friendsList.Count > 1)
+				if (friendsList.Count == 0)
+				{
+
+					return NotFound(JsonConvert.SerializeObject("user has no friends"));
+				}
+				else if (friendsList.Count >= 1)
 				{
 					return Ok(JsonConvert.SerializeObject(friendsList));
-				}
-				else if (friendsList.Count == 1 && friendsList.Contains(000000))
-				{
-					return NotFound(JsonConvert.SerializeObject("user has no friends"));
 				}
 				else
 				{
@@ -46,7 +47,7 @@ namespace Backend.Controllers
 		}
 
 
-		[HttpGet]
+		[HttpGet("/pendingRequest")]
 		public async Task<IActionResult> PendingRequests(int id)
 		{
 			List<int> rquestList = new List<int>();
@@ -73,7 +74,7 @@ namespace Backend.Controllers
 		}
 
 
-		[HttpGet]
+		[HttpGet("/sentRequests")]
 		public async Task<IActionResult> SentRequests(int id)
 		{
 			List<int> rquestList = new List<int>();
@@ -99,7 +100,7 @@ namespace Backend.Controllers
 			}
 		}
 
-		[HttpPost]
+		[HttpPost("/handleRequest")]
 		public async Task<IActionResult> HandleRequest(int id, int id1, bool handle)
 		{
 			int response = await service.HandleRequest(id, id1, handle);
@@ -119,7 +120,7 @@ namespace Backend.Controllers
 			else { return BadRequest("something went terribly wrong"); }
 		}
 
-		[HttpPost]
+		[HttpPost("/sendRequest")]
 		public async Task<IActionResult> SendRequest(int id, int id1)
 		{
 			int response = await service.SendFriendRequest(id, id1);

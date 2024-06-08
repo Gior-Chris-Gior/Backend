@@ -31,7 +31,7 @@ namespace Backend.Methods
 			{
 				this._connection = new MySqlConnection(this._connectionString);
 				await this._connection.OpenAsync();
-				string sqlQuery = $"(SELECT user_id1 FROM friends WHERE user_id2 = {userId}) UNION (SELECT user_id2 AS friend_id FROM friends WHERE user_id1 = {userId};)";
+				string sqlQuery = $"select user_id1 from friends_network where user_id = {userId}";
 				using (MySqlCommand command = new MySqlCommand(sqlQuery, this._connection))
 				{
 					using (MySqlDataReader reader = command.ExecuteReader())
@@ -48,10 +48,6 @@ namespace Backend.Methods
 
 							}
 
-						}
-						else
-						{
-							friends.Add(000000); //indicates zero friends, since null represents internal error. In case where list has only one value and its 000000 then user has yet no friends
 						}
 					}
 				}
