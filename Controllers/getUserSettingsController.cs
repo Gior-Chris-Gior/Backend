@@ -9,13 +9,11 @@ namespace Backend.Controllers
 	[Route("/getUserSettings")]
 	public class getUserSettingsController : ControllerBase
 	{
-		private IApplicationConfiguration appConfig;
 		private string connectionString;
 
 		public getUserSettingsController(IApplicationConfiguration appConfig)
 		{
-			this.appConfig = appConfig;
-			connectionString = this.appConfig.ConnectionString;
+			connectionString = appConfig.connectionString;
 		}
 		[HttpGet]
 		public async Task<IActionResult> getUserSettings(int userId)

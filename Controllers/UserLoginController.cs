@@ -8,14 +8,11 @@ namespace Backend.Controllers
 	[Route("/UserLogin")]
 	public class UserLoginController : ControllerBase
 	{
-
-		private IApplicationConfiguration appConfig;
 		private string connectionString;
 
 		public UserLoginController(IApplicationConfiguration appConfig)
 		{
-			this.appConfig = appConfig;
-			connectionString = this.appConfig.ConnectionString;
+			connectionString = appConfig.connectionString;
 		}
 		[HttpGet]
 		public async Task<IActionResult> UserLogin(int userId)

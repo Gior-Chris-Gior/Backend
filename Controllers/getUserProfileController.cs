@@ -9,14 +9,11 @@ namespace Backend.Controllers
 	[Route("/getUserProfile")]
 	public class getUserProfileController : ControllerBase
 	{
-		//private IApplicationConfiguration appConfig;
 		private string connectionString;
 
 		public getUserProfileController(IApplicationConfiguration appConfig)
 		{
-			//appConfig = appConfig;
-			connectionString = appConfig.ConnectionString;
-
+			connectionString = appConfig.connectionString;
 		}
 
 		[HttpGet]

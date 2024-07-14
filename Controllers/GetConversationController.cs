@@ -12,13 +12,11 @@ namespace Backend.Controllers
 	public class GetMessageController : ControllerBase
 	{
 
-		private IApplicationConfiguration appConfig;
 		private string connectionString;
 
 		public GetMessageController(IApplicationConfiguration appConfig)
 		{
-			this.appConfig = appConfig;
-			connectionString = this.appConfig.ConnectionString;
+			connectionString = appConfig.connectionString;
 		}
 
 		[HttpGet]
@@ -42,14 +40,11 @@ namespace Backend.Controllers
 	[Route("/getConversation")]
 	public class getConversationController : ControllerBase
 	{
-
-		private IApplicationConfiguration appConfig;
 		private string connectionString;
 
 		public getConversationController(IApplicationConfiguration appConfig)
 		{
-			appConfig = appConfig;
-			connectionString = appConfig.ConnectionString;
+			connectionString = appConfig.connectionString;
 		}
 
 		[HttpGet]

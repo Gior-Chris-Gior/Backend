@@ -6,7 +6,6 @@
 
 	public class ApplicationConfiguration : IApplicationConfiguration
 	{
-		public string ConnectionString { get => "server=ls-4d948f657b2b098eb64f63fbe0a0a866cde68d7c.csozwguafcz0.eu-central-1.rds.amazonaws.com;uid=dbmasteruser;pwd=Ogiorgouleinaimiapapia;database=mydb"; }
 		public string connectionString { get; set; }
 
 		public ApplicationConfiguration()
@@ -19,17 +18,15 @@
 		{
 			try
 			{
-
-
-
-				string filePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "sqlconfig.txt");
-				return File.ReadAllText(filePath).Trim();
+                string workingDirectory = Environment.CurrentDirectory;
+				string path = Path.Combine(workingDirectory, "Configuration\\sqlconfig.txt");
+                return File.ReadAllText(path).Trim();
 			}
 			catch (Exception ex)
 			{
-				// Handle exception (e.g., file not found, unable to read file)
+				// File not found
 				Console.WriteLine($"Error loading connection string: {ex.Message}");
-				return null;
+				return "";
 			}
 		}
 	}
