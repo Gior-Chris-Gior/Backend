@@ -60,7 +60,6 @@ namespace Backend.Methods
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Failed to connect to MySQL Server");
                 Console.WriteLine(ex.Message);
                 return "";
             }
