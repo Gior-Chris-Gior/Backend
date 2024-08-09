@@ -1,6 +1,6 @@
 ﻿using Backend.Interfaces;
-using Backend.Methods; 
-using Backend.Modules; 
+using Backend.Modules;
+using Backend.Methods;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using System.Collections.Generic;
@@ -10,12 +10,19 @@ using System.Threading.Tasks;
 [ApiController]
 public class ArticlesController : ControllerBase
 {
+    private readonly string _connectionString;
     private readonly GetArticle _articleService;
+    private readonly CreateArticle _createArticleService;
+    private readonly UpdateArticle _updateArticleService;
+    private readonly DeleteArticle _deleteArticleService;
 
-    public ArticlesController(IApplicationConfiguration appConfig, GetArticle articleService)
+    public ArticlesController(IApplicationConfiguration appConfig)
     {
-        var connectionString = appConfig.ConnectionString;
-        _articleService = articleService ?? new GetArticle(connectionString); 
+        _connectionString = appConfig.ConnectionString;
+        _articleService = new GetArticle(_connectionString);
+        _createArticleService = new CreateArticle(_connectionString);
+        _updateArticleService = new UpdateArticle(_connectionString);
+        _deleteArticleService = new DeleteArticle(_connectionString);
     }
 
     [HttpGet("{id}")]
@@ -47,5 +54,38 @@ public class ArticlesController : ControllerBase
 
         var articles = await _articleService.SearchArticlesAsync(query);
         return Ok(JsonConvert.SerializeObject(articles));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CreateArticle([FromBody] Article article)
+    {
+        bool result = await _createArticleService.ExecuteAsync(article);
+        if (result)
+        {
+            return CreatedAtAction(nameof(GetArticle), new { id = article.Id }, article);
+        }
+        return BadRequest("Error creating article");
+    }
+
+    [HttpPut]
+    public async Task<IActionResult> UpdateArticle([FromBody] Article article)
+    {
+        bool result = await _updateArticleService.ExecuteAsync(article);
+        if (result)
+        {
+            return Ok(article);
+        }
+        return BadRequest("Error updating article");
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteArticle(int id)
+    {
+        bool result = await _deleteArticleService.ExecuteAsync(id);
+        if (result)
+        {
+            return NoContent();
+        }
+        return NotFound();
     }
 }
