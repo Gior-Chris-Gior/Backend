@@ -1,0 +1,15 @@
+﻿namespace Backend.Modules
+{
+    public class Article
+    {
+        public int Id { get; set; }
+        public string Title { get; set; }
+        public string Author { get; set; }
+        public string Description { get; set; }
+        public string Multimedia { get; set; }
+
+        public List<Comment> Comments { get; set; } = new List<Comment>();
+        public int Likes { get; set; }
+    }
+}
+
