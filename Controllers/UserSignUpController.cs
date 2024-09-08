@@ -22,7 +22,7 @@ namespace Backend.Controllers
             this.connectionString = this.appConfig.ConnectionString;
         }
 
-        [HttpPost]
+        [HttpPost("/lalala")]
         public async Task<IActionResult> SignUp([FromBody] JsonObject? jsonuser)
         {
             if (jsonuser == null)
@@ -53,9 +53,9 @@ namespace Backend.Controllers
 
         }
 
-        [HttpPost]
+        [HttpPost("/lololo")]
         public async Task<IActionResult> SignUpManually(int id, string name, string pw, string em, string ph, int rl, string lastname, string bd, List<string> topics)
-        { 
+        {
             User u1 = new User();
             u1.id = id;
             u1.phone = ph;
@@ -69,7 +69,7 @@ namespace Backend.Controllers
 
             try
             {
-                
+
                 // Check if the deserialization returned a valid object
                 if (u1 == null)
                 {
@@ -78,7 +78,7 @@ namespace Backend.Controllers
 
                 // If deserialization is successful, return a success response (e.g., 200 OK)
                 UserSignUp service = new UserSignUp(this.connectionString);
-                bool flag =await  service.user(u1);
+                bool flag = await service.user(u1);
                 if (flag)
                 {
                     return Ok();
@@ -87,7 +87,7 @@ namespace Backend.Controllers
                 {
                     return BadRequest();
                 }
-                
+
             }
             catch (JsonException ex) // Catch deserialization exceptions
             {
