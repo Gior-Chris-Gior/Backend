@@ -18,13 +18,21 @@ namespace Backend.Methods
 
         }
 
-        public async Task<bool> getUser(int userId)
+        public async Task<bool> AddUser(string email, string password)
         {
+
+
+            if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
+            {
+                Console.WriteLine("Email or password is null or empty.");
+                return false;
+            }
+
             try
             {
                 this._connection = new MySqlConnection(this._connectionString);
                 await this._connection.OpenAsync();
-                string sqlQuery = $"SELECT email, password FROM user WHERE id = @userId";
+                string sqlQuery = "INSERT INTO user (email, password) VALUES (@Email, @Password)";
 
                 // Create a MySqlCommand object with the query and connection
                 using (MySqlCommand command = new MySqlCommand(sqlQuery, this._connection))
@@ -37,8 +45,14 @@ namespace Backend.Methods
                         {
                             while (reader.Read())
                             {
-                                string email = reader.IsDBNull(0) ? null : reader.GetString(0);
-                                string password = reader.IsDBNull(1) ? null : reader.GetString(1);
+                                command.Parameters.AddWithValue("@Email", email);
+                                command.Parameters.AddWithValue("@Password", password); // Ideally, hash the password before storing
+
+                                // Execute the command
+                                int result = await command.ExecuteNonQueryAsync();
+
+                                // If the result is greater than 0, it means a row was inserted
+                                return result > 0;
 
                                 if (!string.IsNullOrEmpty(email) && !string.IsNullOrEmpty(password))
                                 {
