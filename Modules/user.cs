@@ -10,6 +10,7 @@ namespace Backend.Modules
         public int role;
         public string name;
         public string lastname;
-        public MySql.Data.Types.MySqlDateTime dateOfBirth;
+        public string dateOfBirth;
+        public List <string> interests;
     }
 }

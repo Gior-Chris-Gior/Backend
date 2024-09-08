@@ -1,7 +1,10 @@
 ﻿using Backend.Interfaces;
 using Backend.Methods;
+using Backend.Modules;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
+using Org.BouncyCastle.Security;
+using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 
 namespace Backend.Controllers
@@ -20,30 +23,84 @@ namespace Backend.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> SignUp([FromBody] UserSignUpRequest request)
+        public async Task<IActionResult> SignUp([FromBody] JsonObject? jsonuser)
         {
-            if (request == null || string.IsNullOrEmpty(request.Email) || string.IsNullOrEmpty(request.Password))
+            if (jsonuser == null)
             {
-                return BadRequest("Invalid user details.");
+                return BadRequest("Invalid JSON data");
             }
 
-            var userSignUp = new UserSignUp(this.connectionString);
-            bool userCreated = await userSignUp.AddUser(request.Email, request.Password);
+            try
+            {
+                // Deserialize the JSON into the Newuser object
+                User user = JsonConvert.DeserializeObject<User>(jsonuser.ToString());
 
-            if (userCreated)
-            {
-                return Ok(JsonConvert.SerializeObject(new { message = "User created successfully." }));
+                // Check if the deserialization returned a valid object
+                if (user == null)
+                {
+                    return BadRequest("Deserialization failed");
+                }
+
+                // If deserialization is successful, return a success response (e.g., 200 OK)
+                return Ok("Deserialization successful");
             }
-            else
+            catch (JsonException ex) // Catch deserialization exceptions
             {
-                return BadRequest(JsonConvert.SerializeObject(new { message = "Failed to create user." }));
+                // Return a bad request response with the exception message
+                return BadRequest($"Deserialization error: {ex.Message}");
             }
+
+
         }
+
+        [HttpPost]
+        public async Task<IActionResult> SignUpManually(int id, string name, string pw, string em, string ph, int rl, string lastname, string bd, List<string> topics)
+        { 
+            User u1 = new User();
+            u1.id = id;
+            u1.phone = ph;
+            u1.name = name;
+            u1.password = pw;
+            u1.lastname = lastname;
+            u1.interests = topics;
+            u1.role = rl;
+            u1.email = em;
+            u1.dateOfBirth = bd;
+
+            try
+            {
+                
+                // Check if the deserialization returned a valid object
+                if (u1 == null)
+                {
+                    return BadRequest("user object reation failed");
+                }
+
+                // If deserialization is successful, return a success response (e.g., 200 OK)
+                UserSignUp service = new UserSignUp(this.connectionString);
+                bool flag =await  service.user(u1);
+                if (flag)
+                {
+                    return Ok();
+                }
+                else
+                {
+                    return BadRequest();
+                }
+                
+            }
+            catch (JsonException ex) // Catch deserialization exceptions
+            {
+                // Return a bad request response with the exception message
+                return BadRequest($"Deserialization error: {ex.Message}");
+            }
+
+
+
+        }
+
+
     }
 
-    public class UserSignUpRequest
-    {
-        public string Email { get; set; }
-        public string Password { get; set; }
-    }
+
 }

@@ -18,56 +18,40 @@ namespace Backend.Methods
 
         }
 
-        public async Task<bool> AddUser(string email, string password)
+        public async Task<bool> user(User u)
         {
 
 
-            if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
-            {
-                Console.WriteLine("Email or password is null or empty.");
-                return false;
-            }
 
             try
             {
                 this._connection = new MySqlConnection(this._connectionString);
                 await this._connection.OpenAsync();
-                string sqlQuery = "INSERT INTO user (email, password) VALUES (@Email, @Password)";
+                string sqlQuery = "INSERT INTO user (id, name, lastname, phone, email, password, dateOfBirth, intersts) VALUES (@id, @Name, @LastName, @Phone, @Email, @Passwo, @DateOfBirth, @intersts";
 
                 // Create a MySqlCommand object with the query and connection
                 using (MySqlCommand command = new MySqlCommand(sqlQuery, this._connection))
                 {
-                    // Execute the command and obtain a data reader
-                    using (MySqlDataReader reader = command.ExecuteReader())
-                    {
-                        // Check if the reader has rows
-                        if (reader.HasRows)
-                        {
-                            while (reader.Read())
-                            {
-                                command.Parameters.AddWithValue("@Email", email);
-                                command.Parameters.AddWithValue("@Password", password); // Ideally, hash the password before storing
+                    command.Parameters.AddWithValue("@id", u.id);
+                    command.Parameters.AddWithValue("@Name", u.name);
+                    command.Parameters.AddWithValue("@LastName", u.lastname);
+                    command.Parameters.AddWithValue("@Phone", u.phone);
+                    command.Parameters.AddWithValue("@Email", u.email);
+                    command.Parameters.AddWithValue("@Password", u.password);
+                    command.Parameters.AddWithValue("@DateOfBirth", u.dateOfBirth);
+                    command.Parameters.AddWithValue("@Interests", u.interests);
 
-                                // Execute the command
-                                int result = await command.ExecuteNonQueryAsync();
 
-                                // If the result is greater than 0, it means a row was inserted
-                                return result > 0;
+                    int result = await command.ExecuteNonQueryAsync();
 
-                                if (!string.IsNullOrEmpty(email) && !string.IsNullOrEmpty(password))
-                                {
-                                    return true;
-                                }
 
-                            }
-                        }
-                        else
-                        {
-                            Console.WriteLine("No rows found.");
+                    return result > 0;
 
-                        }
-                    }
+
+
                 }
+
+
             }
             catch (Exception ex)
             {
@@ -77,15 +61,6 @@ namespace Backend.Methods
             }
             Console.WriteLine("error return check structure/design");
             return false;
-
-
-
         }
-
-
-
-
-
-
     }
 }

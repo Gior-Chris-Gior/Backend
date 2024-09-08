@@ -45,7 +45,7 @@ namespace Backend.Methods
                                 user.role = reader.GetInt32(4);
                                 user.name = reader.GetString(5);
                                 user.lastname = reader.GetString(6);
-                                user.dateOfBirth = reader.GetMySqlDateTime(7);
+                                user.dateOfBirth = reader.GetString(7);
 
                                 return user;
                             }
