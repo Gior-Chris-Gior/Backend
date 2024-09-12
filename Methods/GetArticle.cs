@@ -22,9 +22,8 @@ public class GetArticle
         {
             await connection.OpenAsync();
 
-            // Query to get the article and its comments
             string query = @"
-                SELECT a.Id, a.Title, a.Author, a.Description, a.Multimedia, a.Likes, 
+                SELECT a.Id, a.Title, a.Author, a.Description, a.Multimedia, a.Likes, a.Topics,
                        c.CommentId, c.CommentorId, c.Date, c.CommentText
                 FROM articles a
                 LEFT JOIN professional_comments_on_article c
@@ -46,7 +45,10 @@ public class GetArticle
                             Author = reader.GetString("Author"),
                             Description = reader.GetString("Description"),
                             Multimedia = reader.GetString("Multimedia"),
-                            Likes = reader.GetInt32("Likes")
+                            Likes = reader.GetInt32("Likes"),
+                            Topics = reader.GetValues("Topics"),
+                            Comments = reader.GetValues("")
+
                         };
 
                         // Add comments to the article

@@ -31,7 +31,7 @@ public class ArticlesController : ControllerBase
         var article = await _articleService.GetArticleByIdAsync(id);
         if (article == null)
         {
-            return NotFound();
+            return NotFound($"no article that matches this id={id} was found");
         }
 
         return Ok(JsonConvert.SerializeObject(article));

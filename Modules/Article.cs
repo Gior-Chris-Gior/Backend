@@ -7,7 +7,7 @@
         public string Author { get; set; }
         public string Description { get; set; }
         public string Multimedia { get; set; }
-
+        public List<string> Topics { get; set; } = new List<string>();
         public List<Comment> Comments { get; set; } = new List<Comment>();
         public int Likes { get; set; }
     }
