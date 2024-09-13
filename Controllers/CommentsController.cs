@@ -32,6 +32,24 @@ public class CommentsController : ControllerBase
         return BadRequest("Error creating comment");
     }
 
+
+    [HttpPost("manuel")]
+    public async Task<IActionResult> CreateComment_Test(int user_id, int article_id, string content)
+    {
+        Comment comment = new Comment
+        {
+            ArticleId = article_id,
+            CommentorId = user_id,
+            CommentText = content
+        };
+        bool result = await _createCommentService.ExecuteAsync(comment);
+        if (result)
+        {
+            return Ok($"created comment: {comment}");  // Simplified response indicating creation
+        }
+        return BadRequest("Error creating comment");
+    }
+
     [HttpPut]
     public async Task<IActionResult> UpdateComment([FromBody] Comment comment)
     {

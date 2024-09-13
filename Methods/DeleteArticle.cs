@@ -17,11 +17,28 @@
             using (var connection = new MySqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                string query = "DELETE FROM articles WHERE Id = @Id";
+                string query = "DELETE FROM article WHERE id = @Id";
 
                 using (var command = new MySqlCommand(query, connection))
                 {
                     command.Parameters.AddWithValue("@Id", id);
+                    int affectedRows = await command.ExecuteNonQueryAsync();
+                    return affectedRows > 0;
+                }
+            }
+        }
+
+        public async Task<bool> ExecuteAsync(int id, string title)
+        {
+            using (var connection = new MySqlConnection(_connectionString))
+            {
+                await connection.OpenAsync();
+                string query = "DELETE FROM article WHERE user_id = @Id AND title = @Title";
+
+                using (var command = new MySqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@Id", id);
+                    command.Parameters.AddWithValue("Title", title);
                     int affectedRows = await command.ExecuteNonQueryAsync();
                     return affectedRows > 0;
                 }

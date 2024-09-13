@@ -20,14 +20,13 @@
             {
                 await connection.OpenAsync();
                 string query = @"
-                INSERT INTO professional_comments_on_article (ArticleId, CommentorId, Date, CommentText)
-                VALUES (@ArticleId, @CommentorId, @Date, @CommentText)";
+                INSERT INTO user_comments_on_article (article_id, user_id, comment)
+                VALUES (@ArticleId, @CommentorId, @CommentText)";
 
                 using (var command = new MySqlCommand(query, connection))
                 {
                     command.Parameters.AddWithValue("@ArticleId", comment.ArticleId);
                     command.Parameters.AddWithValue("@CommentorId", comment.CommentorId);
-                    command.Parameters.AddWithValue("@Date", comment.Date);
                     command.Parameters.AddWithValue("@CommentText", comment.CommentText);
 
                     int rowsAffected = await command.ExecuteNonQueryAsync();

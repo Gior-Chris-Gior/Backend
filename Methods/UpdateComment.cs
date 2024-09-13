@@ -20,15 +20,15 @@
                 await connection.OpenAsync();
                 string query = @"
                 UPDATE professional_comments_on_article
-                SET CommentorId = @CommentorId, Date = @Date, CommentText = @CommentText
-                WHERE CommentId = @CommentId";
+                SET  comment= @CommentText
+                WHERE user_id = @CommentorId AND article_id = @ArticleId";
 
                 using (var command = new MySqlCommand(query, connection))
                 {
-                    command.Parameters.AddWithValue("@CommentId", comment.CommentId);
-                    command.Parameters.AddWithValue("@CommentorId", comment.CommentorId);
-                    command.Parameters.AddWithValue("@Date", comment.Date);
                     command.Parameters.AddWithValue("@CommentText", comment.CommentText);
+                    command.Parameters.AddWithValue("@CommentorId", comment.CommentorId);
+                    command.Parameters.AddWithValue("@ArticleId", comment.ArticleId);
+                    
 
                     int rowsAffected = await command.ExecuteNonQueryAsync();
                     return rowsAffected > 0;
