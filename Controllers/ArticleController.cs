@@ -93,10 +93,14 @@ public class ArticlesController : ControllerBase
     [HttpPut("update")]
     public async Task<IActionResult> UpdateArticle([FromBody] Article article)
     {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
         bool result = await _updateArticleService.ExecuteAsync(article);
         if (result)
         {
-            return Ok(article);
+            return Ok("article updated successfully!");
         }
         return BadRequest("Error updating article");
     }

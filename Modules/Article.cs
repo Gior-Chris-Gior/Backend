@@ -1,4 +1,6 @@
-﻿namespace Backend.Modules
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace Backend.Modules
 {
     public class Article
     {
