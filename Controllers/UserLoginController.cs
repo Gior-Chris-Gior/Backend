@@ -18,7 +18,7 @@ namespace Backend.Controllers
 			connectionString = appConfig.connectionString;
 			encoderSecret = appConfig.encoderSecret;
 		}
-		[HttpGet]
+		[HttpPost]
 		public async Task<IActionResult> UserLogin(JsonObject? credentials)
 		{
 			var request = new UserLogin(this.connectionString, this.encoderSecret);

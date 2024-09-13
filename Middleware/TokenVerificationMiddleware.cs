@@ -77,14 +77,14 @@ namespace Backend.Middleware
                     await context.Response.WriteAsync("JWT has invalid signature.");
 					return;
                 }
-				long requestId = -1;
+				int requestId = -1;
 				try
 				{
-					requestId = Int32.Parse(context.Request.Query["userid"]);
+					requestId = Int32.Parse(context.Request.Headers["userId"]);
 				}
 				catch (FormatException)
 				{
-                    context.Response.StatusCode = 400; // Bad request
+                    context.Response.StatusCode = 400;
                     await context.Response.WriteAsync("Invalid request User ID.");
 					return;
                 }
@@ -95,6 +95,7 @@ namespace Backend.Middleware
 					await context.Response.WriteAsync("Request User ID / token ID mismatch.");
 					return;
 				}
+				context.Items["userId"] = tokenId;
 				await _next(context);
 				return;
 			}
