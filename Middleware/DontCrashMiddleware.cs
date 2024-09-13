@@ -36,6 +36,7 @@
 
                 httpContext.Response.StatusCode = 404; // Unauthorized
                 await httpContext.Response.WriteAsync("[MIDDLEWARE LOGS] Error:" + ex.Message);
+
                 return;
                 //// Return a NotFound response
                 //httpContext.Response.StatusCode = StatusCodes.Status404NotFound;
@@ -44,8 +45,9 @@
                 //await httpContext.Response.WriteAsync("Resource not found");
 
             }
+
         }
-	}
+
 
 
 
