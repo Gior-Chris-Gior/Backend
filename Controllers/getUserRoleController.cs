@@ -1,16 +1,30 @@
-﻿using Backend.Modules;
+﻿using Backend.Interfaces;
+using Backend.Modules;
 using Backend.Methods;
 using Microsoft.AspNetCore.Mvc;
 using MySql.Data.MySqlClient;
 using Newtonsoft.Json;
+
+
+
 namespace Backend.Controllers
 {
     [ApiController]
-    [Route("/getUserRole")]
-    public class getUserRoleController : ControllerBase
+    [Route("/GetUserRole")]
+    public class GetUserRoleController : ControllerBase
     {
+
+        private readonly IApplicationConfiguration appConfig;
+        private readonly string connectionString;
+
+        public GetUserRoleController(IApplicationConfiguration appConfig)
+        {
+            this.appConfig = appConfig;
+            this.connectionString = this.appConfig.ConnectionString;
+        }
+
         [HttpGet]
-        public async Task<IActionResult> GetUserRole(string connectionString, int userId)
+        public async Task<IActionResult> GetUserRole(int userId)
         {
             UserRole userRoleToReturn = new UserRole();
             getUserRole request = new getUserRole(connectionString);

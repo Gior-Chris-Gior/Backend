@@ -3,14 +3,14 @@ using Backend.Modules;
 using System.Drawing.Printing;
 namespace Backend.Methods
 {
-    public class getUserSettings
+    public class getUser
     {
         private MySqlConnection _connection;
 
         private string _connectionString;
 
 
-        public getUserSettings(string connectionString)
+        public getUser(string connectionString)
         {
             this._connectionString = connectionString;
             Console.WriteLine(this._connectionString);
@@ -18,7 +18,7 @@ namespace Backend.Methods
 
         }
 
-        public async Task<User?> getUser(int userId)
+        public async Task<User?> GetUser(int userId)
         {
             try
             {
@@ -45,8 +45,11 @@ namespace Backend.Methods
                                 user.role = reader.GetInt32(4);
                                 user.name = reader.GetString(5);
                                 user.lastname = reader.GetString(6);
-                                user.dateOfBirth = reader.GetString(7);
-
+                                user.birthdate = reader.GetString(7);
+                                user.interests = reader["interests"] != DBNull.Value
+                                    ? reader.GetString("interests").Split(',').Select(interests => interests.Trim()).ToList()
+                                    : new List<string>();
+                                user.profile_description = reader.GetString(9);
                                 return user;
                             }
                         }

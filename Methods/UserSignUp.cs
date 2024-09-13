@@ -25,21 +25,23 @@ namespace Backend.Methods
 
             try
             {
+
                 this._connection = new MySqlConnection(this._connectionString);
                 await this._connection.OpenAsync();
-                string sqlQuery = "INSERT INTO user (id, name, lastname, phone, email, password, dateOfBirth, intersts) VALUES (@id, @Name, @LastName, @Phone, @Email, @Passwo, @DateOfBirth, @intersts";
-
-                // Create a MySqlCommand object with the query and connection
+                string interestsString = string.Join(",", u.interests);
+                string sqlQuery = "INSERT INTO user (name, lastname, phone, email, password, role, birthdate, interests, profile_description) VALUES (@Name, @LastName, @Phone, @Email, @Password, @Role, @Birthdate, @Interests, @Profile_Description)";
                 using (MySqlCommand command = new MySqlCommand(sqlQuery, this._connection))
                 {
-                    command.Parameters.AddWithValue("@id", u.id);
+                    
                     command.Parameters.AddWithValue("@Name", u.name);
                     command.Parameters.AddWithValue("@LastName", u.lastname);
                     command.Parameters.AddWithValue("@Phone", u.phone);
                     command.Parameters.AddWithValue("@Email", u.email);
                     command.Parameters.AddWithValue("@Password", u.password);
-                    command.Parameters.AddWithValue("@DateOfBirth", u.dateOfBirth);
+                    command.Parameters.AddWithValue("@Role", u.role);
+                    command.Parameters.AddWithValue("@Birthdate", u.birthdate);
                     command.Parameters.AddWithValue("@Interests", u.interests);
+                    command.Parameters.AddWithValue("@Profile_Description", u.profile_description);
 
 
                     int result = await command.ExecuteNonQueryAsync();
@@ -50,7 +52,6 @@ namespace Backend.Methods
 
 
                 }
-
 
             }
             catch (Exception ex)

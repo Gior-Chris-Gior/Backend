@@ -6,23 +6,23 @@ using Newtonsoft.Json;
 namespace Backend.Controllers
 {
 	[ApiController]
-	[Route("/getUserSettings")]
-	public class getUserSettingsController : ControllerBase
+	[Route("/GetUser")]
+	public class GetUserController : ControllerBase
 	{
 		private IApplicationConfiguration appConfig;
 		private string connectionString;
 
-		public getUserSettingsController(IApplicationConfiguration appConfig)
+		public GetUserController(IApplicationConfiguration appConfig)
 		{
 			this.appConfig = appConfig;
 			connectionString = this.appConfig.ConnectionString;
 		}
 		[HttpGet]
-		public async Task<IActionResult> getUserSettings(int userId)
+		public async Task<IActionResult> GetUser(int userId)
 		{
 			User userToReturn = new User();
-			getUserSettings request = new getUserSettings(connectionString);
-			userToReturn = await request.getUser(userId);
+			getUser request = new getUser(connectionString);
+			userToReturn = await request.GetUser(userId);
 			if (userToReturn != null)
 			{
 				return Ok(JsonConvert.SerializeObject(userToReturn));

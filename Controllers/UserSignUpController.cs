@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 namespace Backend.Controllers
 {
     [ApiController]
-    [Route("/UserSignUp")]
+    //[Route("/UserSignup")]
     public class UserSignUpController : ControllerBase
     {
         private readonly IApplicationConfiguration appConfig;
@@ -22,50 +22,51 @@ namespace Backend.Controllers
             this.connectionString = this.appConfig.ConnectionString;
         }
 
-        [HttpPost("/lalala")]
-        public async Task<IActionResult> SignUp([FromBody] JsonObject? jsonuser)
-        {
-            if (jsonuser == null)
-            {
-                return BadRequest("Invalid JSON data");
-            }
+        //[HttpPost("/SignUp")]
+        //public async Task<IActionResult> SignUp([FromBody] JsonObject? jsonuser)
+        //{
+        //    if (jsonuser == null)
+        //    {
+        //        return BadRequest("Invalid JSON data");
+        //    }
 
-            try
-            {
-                // Deserialize the JSON into the Newuser object
-                User user = JsonConvert.DeserializeObject<User>(jsonuser.ToString());
+        //    try
+        //    {
+        //        // Deserialize the JSON into the Newuser object
+        //        User user = JsonConvert.DeserializeObject<User>(jsonuser.ToString());
 
-                // Check if the deserialization returned a valid object
-                if (user == null)
-                {
-                    return BadRequest("Deserialization failed");
-                }
+        //        // Check if the deserialization returned a valid object
+        //        if (user == null)
+        //        {
+        //            return BadRequest("Deserialization failed");
+        //        }
 
-                // If deserialization is successful, return a success response (e.g., 200 OK)
-                return Ok("Deserialization successful");
-            }
-            catch (JsonException ex) // Catch deserialization exceptions
-            {
-                // Return a bad request response with the exception message
-                return BadRequest($"Deserialization error: {ex.Message}");
-            }
+        //        // If deserialization is successful, return a success response (e.g., 200 OK)
+        //        return Ok("Deserialization successful");
+        //    }
+        //    catch (JsonException ex) // Catch deserialization exceptions
+        //    {
+        //        // Return a bad request response with the exception message
+        //        return BadRequest($"Deserialization error: {ex.Message}");
+        //    }
 
 
-        }
+        //}
 
-        [HttpPost("/lololo")]
-        public async Task<IActionResult> SignUpManually(int id, string name, string pw, string em, string ph, int rl, string lastname, string bd, List<string> topics)
+        [HttpPost("/SignupTest")]
+        public async Task<IActionResult> SignUpManually(string name, string password, string email, string phone, int role, string lastname, string birthdate, string profile_description, List<string> interests)
         {
             User u1 = new User();
-            u1.id = id;
-            u1.phone = ph;
+            
+            u1.phone = phone;
             u1.name = name;
-            u1.password = pw;
+            u1.password = password;
             u1.lastname = lastname;
-            u1.interests = topics;
-            u1.role = rl;
-            u1.email = em;
-            u1.dateOfBirth = bd;
+            u1.interests = interests;
+            u1.role = role;
+            u1.email = email;
+            u1.birthdate = birthdate;
+            u1.profile_description = profile_description;
 
             try
             {
