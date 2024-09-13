@@ -25,14 +25,11 @@ namespace DatabaseCommunication
 			services.AddControllers();
 		}
 
-
-
 		public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
 		{
 
 			//app.UseTokenVerificationMiddleware();
 			app.UseDontCrashMiddleware();
-
 
 			if (env.IsDevelopment())
 			{
@@ -45,9 +42,6 @@ namespace DatabaseCommunication
 			{
 				endpoints.MapControllers();
 			});
-
-
-
 
 		}
 	}

@@ -1,35 +1,39 @@
 ﻿using Backend.Interfaces;
 using Backend.Methods;
+using Backend.Modules;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
+using System.Text.Json.Nodes;
 namespace Backend.Controllers
 {
 	[ApiController]
-	[Route("/UserLogin")]
+	[Route("/api/user")]
 	public class UserLoginController : ControllerBase
 	{
-
-		private IApplicationConfiguration appConfig;
 		private string connectionString;
+		private string encoderSecret;
 
 		public UserLoginController(IApplicationConfiguration appConfig)
 		{
-			this.appConfig = appConfig;
-			connectionString = this.appConfig.ConnectionString;
+			connectionString = appConfig.connectionString;
+			encoderSecret = appConfig.encoderSecret;
 		}
-		[HttpGet]
-		public async Task<IActionResult> UserLogin(int userId)
+		[HttpPost("login")]
+		public async Task<IActionResult> UserLogin(JsonObject? credentials)
 		{
-			var UserLogin = new UserLogin(this.connectionString);
-			bool userExists = await UserLogin.getUser(userId);
+			var request = new UserLogin(this.connectionString, this.encoderSecret);
+			if (credentials is null) return Unauthorized("Please fill in Credentials");
+			Credentials creds = JsonConvert.DeserializeObject<Credentials>(credentials.ToString());
 
-			if (userExists)
+			(string token, int role) = await request.getUser(creds);
+
+			if (token != "")
 			{
-				return Ok(JsonConvert.SerializeObject(userExists));
+				return Ok(new { token = token, role = role });
 			}
 			else
 			{
-				return BadRequest(null);
+				return Unauthorized("Not authorized. Wrong PW or Email");
 			}
 		}
 	}

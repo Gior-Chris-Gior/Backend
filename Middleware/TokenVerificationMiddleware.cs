@@ -1,21 +1,31 @@
-﻿namespace Backend.Middleware
+﻿using Backend.Configuration;
+using Backend.Interfaces;
+using JWT;
+using JWT.Algorithms;
+using JWT.Exceptions;
+using JWT.Serializers;
+using Microsoft.AspNetCore.DataProtection;
+
+namespace Backend.Middleware
 {
 
 	public class TokenVerificationMiddleware
 	{
 		//TODO: DECODE TOKEN AND CHECK IF IT CORRESPONDS TO THE USER
 		private readonly RequestDelegate _next;
+		private readonly string _encoderSecret;
 
-		public TokenVerificationMiddleware(RequestDelegate next)
+		public TokenVerificationMiddleware(RequestDelegate next, IApplicationConfiguration appConfig)
 		{
 			_next = next;
+			_encoderSecret = appConfig.encoderSecret;
 		}
 
 		public async Task InvokeAsync(HttpContext context)
 		{
 			await Console.Out.WriteLineAsync("token verification Middleware invoked");
 			// Check if the request is for the login endpoint
-			if (context.Request.Path.StartsWithSegments("/login"))
+			if (context.Request.Path.StartsWithSegments("/UserLogin"))
 			{
 				await _next(context);
 				return;
@@ -27,22 +37,68 @@
 				return;
 			}
 
-
-
-
 			if (!context.Request.Headers.ContainsKey("token"))
 			{
 				context.Response.StatusCode = 401; // Unauthorized
-				await context.Response.WriteAsync("Special token is missing.");
+				await context.Response.WriteAsync("JWT is missing.");
 				return;
 			}
 			else
 			{
+				// Validate token for protected routes.
+				var token = context.Request.Headers["token"];
+				var payload = new Dictionary<string, object>();
+				try
+				{
+					IJsonSerializer serializer = new JsonNetSerializer();
+					IDateTimeProvider provider = new UtcDateTimeProvider();
+					IJwtValidator validator = new JwtValidator(serializer, provider);
+					IBase64UrlEncoder urlEncoder = new JwtBase64UrlEncoder();
+					IJwtAlgorithm algorithm = new HMACSHA256Algorithm();
+					IJwtDecoder decoder = new JwtDecoder(serializer, validator, urlEncoder, algorithm);
+					var json = decoder.Decode(token, _encoderSecret);
+					payload = decoder.DecodeToObject<Dictionary<string, object>>(token, _encoderSecret);
+                }
+                catch (TokenNotYetValidException)
+				{
+					context.Response.StatusCode = 401;
+					await context.Response.WriteAsync("JWT not yet valid.");
+					return;
+				}
+				catch (TokenExpiredException)
+				{
+					context.Response.StatusCode = 401;
+					await context.Response.WriteAsync("JWT expired.");
+					return;
+				}
+				catch (SignatureVerificationException)
+				{
+					context.Response.StatusCode = 401;
+                    await context.Response.WriteAsync("JWT has invalid signature.");
+					return;
+                }
+				int requestId = -1;
+				try
+				{
+					requestId = Int32.Parse(context.Request.Headers["userId"]);
+				}
+				catch (FormatException)
+				{
+                    context.Response.StatusCode = 400;
+                    await context.Response.WriteAsync("Invalid request User ID.");
+					return;
+                }
+				long tokenId = (long)payload["id"];
+				if (requestId != tokenId)
+				{
+					context.Response.StatusCode = 401;
+					await context.Response.WriteAsync("Request User ID / token ID mismatch.");
+					return;
+				}
+				context.Items["userId"] = tokenId;
 				await _next(context);
 				return;
 			}
-			//not sure if it should be here
-			await _next(context);
 		}
 	}
 

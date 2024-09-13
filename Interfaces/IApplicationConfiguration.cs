@@ -3,9 +3,7 @@
 
 	public interface IApplicationConfiguration
 	{
-		string ConnectionString { get; }
 		public string connectionString { get; set; }
+		public string encoderSecret { get; set; }
 	}
-
-
 }

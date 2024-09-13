@@ -11,13 +11,11 @@ namespace Backend.Controllers
 	[Route("/api")]
 	public class PostMessageController : ControllerBase
 	{
-		private IApplicationConfiguration appConfig;
 		private string connectionString;
 
 		public PostMessageController(IApplicationConfiguration appConfig)
 		{
-			this.appConfig = appConfig;
-			connectionString = this.appConfig.ConnectionString;
+			connectionString = appConfig.connectionString;
 		}
 		[HttpPost("postMessage")]
 		public async Task<IActionResult> PostMessage(JsonObject? jsonMessage)
