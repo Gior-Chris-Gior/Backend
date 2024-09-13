@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 namespace Backend.Controllers
 {
     [ApiController]
-    //[Route("/UserSignup")]
+    [Route("/api")]
     public class UserSignUpController : ControllerBase
     {
         private readonly IApplicationConfiguration appConfig;
@@ -22,27 +22,76 @@ namespace Backend.Controllers
             this.connectionString = this.appConfig.ConnectionString;
         }
 
-        //[HttpPost("/SignUp")]
-        //public async Task<IActionResult> SignUp([FromBody] JsonObject? jsonuser)
+        [HttpPost("SignUp")]
+        public async Task<IActionResult> SignUp(JsonObject jsonuser)
+        {
+            if (jsonuser == null)
+            {
+                return BadRequest("Invalid JSON data");
+            }
+
+           
+            var user = JsonConvert.DeserializeObject<User>(jsonuser.ToString());
+
+            // Check if the deserialization returned a valid object
+            if (jsonuser == null)
+            {
+                return BadRequest("Wrong data provided");
+            }
+
+            // If deserialization is successful, return a success response (e.g., 200 OK)
+            UserSignUp service = new UserSignUp(this.connectionString);
+            bool flag = await service.user(user);
+            if (flag)
+            {
+                return Ok("sign up successfull");
+            }
+            else
+            {
+                return BadRequest("sign up failed");
+            }
+        
+       
+
+
+        }
+
+        //[HttpPost("/SignupTest")]
+        //public async Task<IActionResult> SignUpManually(string name, string password, string email, string phone, int role, string lastname, string birthdate, string profile_description, List<string> interests)
         //{
-        //    if (jsonuser == null)
-        //    {
-        //        return BadRequest("Invalid JSON data");
-        //    }
+        //    User u1 = new User();
+            
+        //    u1.phone = phone;
+        //    u1.name = name;
+        //    u1.password = password;
+        //    u1.lastname = lastname;
+        //    u1.interests = interests;
+        //    u1.role = role;
+        //    u1.email = email;
+        //    u1.birthdate = birthdate;
+        //    u1.profile_description = profile_description;
 
         //    try
         //    {
-        //        // Deserialize the JSON into the Newuser object
-        //        User user = JsonConvert.DeserializeObject<User>(jsonuser.ToString());
 
         //        // Check if the deserialization returned a valid object
-        //        if (user == null)
+        //        if (u1 == null)
         //        {
-        //            return BadRequest("Deserialization failed");
+        //            return BadRequest("user object reation failed");
         //        }
 
         //        // If deserialization is successful, return a success response (e.g., 200 OK)
-        //        return Ok("Deserialization successful");
+        //        UserSignUp service = new UserSignUp(this.connectionString);
+        //        bool flag = await service.user(u1);
+        //        if (flag)
+        //        {
+        //            return Ok();
+        //        }
+        //        else
+        //        {
+        //            return BadRequest();
+        //        }
+
         //    }
         //    catch (JsonException ex) // Catch deserialization exceptions
         //    {
@@ -51,54 +100,8 @@ namespace Backend.Controllers
         //    }
 
 
+
         //}
-
-        [HttpPost("/SignupTest")]
-        public async Task<IActionResult> SignUpManually(string name, string password, string email, string phone, int role, string lastname, string birthdate, string profile_description, List<string> interests)
-        {
-            User u1 = new User();
-            
-            u1.phone = phone;
-            u1.name = name;
-            u1.password = password;
-            u1.lastname = lastname;
-            u1.interests = interests;
-            u1.role = role;
-            u1.email = email;
-            u1.birthdate = birthdate;
-            u1.profile_description = profile_description;
-
-            try
-            {
-
-                // Check if the deserialization returned a valid object
-                if (u1 == null)
-                {
-                    return BadRequest("user object reation failed");
-                }
-
-                // If deserialization is successful, return a success response (e.g., 200 OK)
-                UserSignUp service = new UserSignUp(this.connectionString);
-                bool flag = await service.user(u1);
-                if (flag)
-                {
-                    return Ok();
-                }
-                else
-                {
-                    return BadRequest();
-                }
-
-            }
-            catch (JsonException ex) // Catch deserialization exceptions
-            {
-                // Return a bad request response with the exception message
-                return BadRequest($"Deserialization error: {ex.Message}");
-            }
-
-
-
-        }
 
 
     }

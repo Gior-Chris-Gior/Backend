@@ -42,7 +42,7 @@ namespace Backend.Methods
 								message.senderId = reader.GetInt32(0);
 								message.receiverId = reader.GetInt32(1);
 								message.content = reader.GetString(2);
-								message.date = reader.GetDateTime(3);
+								message.date = reader.GetString(3);
 
 
 							}
@@ -62,7 +62,7 @@ namespace Backend.Methods
 		}
 
 		//to fetch whole convo and not one died parts, giorgouls is a bombastic side eye
-		public async Task<List<Message>> GetConversation(int senderId, int recepeintId, int? count)
+		public async Task<List<Message>?> GetConversation(int senderId, int recepeintId, int? count)
 		{
 			List<Message> messages = new List<Message>();
 			try
@@ -90,10 +90,11 @@ namespace Backend.Methods
 							while (reader.Read())
 							{
 								Message message = new Message();
-								message.senderId = reader.GetInt32(2);
-								message.receiverId = reader.GetInt32(3);
+								message.senderId = reader.GetInt32(0);
+								message.receiverId = reader.GetInt32(1);
 								message.content = reader.GetString(2);
-								message.date = reader.GetDateTime(4);
+								message.date = reader.GetString(3);
+								message.id = reader.GetInt32(4);
 								messages.Add(message);
 
 							}

@@ -32,13 +32,16 @@
 				long elapsedMillis = sw.ElapsedMilliseconds;
 				await Console.Out.WriteLineAsync($"Task failed-- Elapsed Time {elapsedMillis} ms.");
 
-				//// Return a NotFound response
-				//httpContext.Response.StatusCode = StatusCodes.Status404NotFound;
-				//await httpContext.Response.WriteAsync("Resource not found");
-				//httpContext.Response.StatusCode = StatusCodes.Status423Locked;
-				//await httpContext.Response.WriteAsync("Resource not found");
+                httpContext.Response.StatusCode = 404; // Unauthorized
+                await httpContext.Response.WriteAsync("[MIDDLEWARE ERROR] : " +ex.Message);
+                return;
+                //// Return a NotFound response
+                //httpContext.Response.StatusCode = StatusCodes.Status404NotFound;
+                //await httpContext.Response.WriteAsync("Resource not found");
+                //httpContext.Response.StatusCode = StatusCodes.Status423Locked;
+                //await httpContext.Response.WriteAsync("Resource not found");
 
-			}
+            }
 		}
 	}
 

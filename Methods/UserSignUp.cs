@@ -40,7 +40,7 @@ namespace Backend.Methods
                     command.Parameters.AddWithValue("@Password", u.password);
                     command.Parameters.AddWithValue("@Role", u.role);
                     command.Parameters.AddWithValue("@Birthdate", u.birthdate);
-                    command.Parameters.AddWithValue("@Interests", u.interests);
+                    command.Parameters.AddWithValue("@Interests", interestsString);
                     command.Parameters.AddWithValue("@Profile_Description", u.profile_description);
 
 
