@@ -1,6 +1,7 @@
 ﻿namespace Backend.Middleware
 {
-	using System;
+    using Microsoft.AspNetCore.Http.HttpResults;
+    using System;
 	using System.Diagnostics;
 
 	public class DontCrashMiddleware
@@ -32,6 +33,11 @@
 				long elapsedMillis = sw.ElapsedMilliseconds;
 				await Console.Out.WriteLineAsync($"Task failed-- Elapsed Time {elapsedMillis} ms.");
 
+
+				httpContext.Response.StatusCode = 404; // Unauthorized
+				await httpContext.Response.WriteAsync("[MIDDLEWARE LOGS] Error:" + ex.Message);
+
+				return;
 				//// Return a NotFound response
 				//httpContext.Response.StatusCode = StatusCodes.Status404NotFound;
 				//await httpContext.Response.WriteAsync("Resource not found");
@@ -39,9 +45,10 @@
 				//await httpContext.Response.WriteAsync("Resource not found");
 
 			}
-		}
-	}
 
+		}
+
+	}
 
 
 	public static class DontCrashMiddlewareExtension
@@ -53,6 +60,6 @@
 	}
 
 
-
+	
 
 }

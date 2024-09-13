@@ -13,7 +13,7 @@ namespace Backend.Methods
 			this._connectionString = connectionString;
 		}
 
-		public async Task<string> PostMessage()
+		public async Task<bool> PostMessage()
 		{
 			try
 			{
@@ -27,17 +27,16 @@ namespace Backend.Methods
 						command.Parameters.AddWithValue("@senderId", this._message.senderId);
 						command.Parameters.AddWithValue("@receiverId", this._message.receiverId);
 						command.Parameters.AddWithValue("@content", this._message.content);
-						command.Parameters.AddWithValue("@date", DateTime.Now);
+						command.Parameters.AddWithValue("@date", DateTime.Now.ToString());
 
 						command.ExecuteNonQuery();
-						return "done";
+						return true;
 					}
 				}
 			}
 			catch (Exception ex)
 			{
-				Console.WriteLine(ex.ToString());
-				return ex.Message.ToString();
+				return false;
 			}
 
 		}

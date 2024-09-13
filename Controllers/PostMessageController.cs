@@ -8,7 +8,7 @@ namespace Backend.Controllers
 {
 
 	[ApiController]
-	[Route("/postMessage")]
+	[Route("/api")]
 	public class PostMessageController : ControllerBase
 	{
 		private string connectionString;
@@ -17,20 +17,19 @@ namespace Backend.Controllers
 		{
 			connectionString = appConfig.connectionString;
 		}
-		[HttpPost]
+		[HttpPost("postMessage")]
 		public async Task<IActionResult> PostMessage(JsonObject? jsonMessage)
 		{
 			Message message = JsonConvert.DeserializeObject<Message>(jsonMessage.ToString());
-			Console.Write(message + "\n\n\n\n");
 			PostMessageMethod request = new PostMessageMethod(this.connectionString, message);
 			var respone = await request.PostMessage();
-			if (respone == "done")
+			if (respone)
 			{
-				return Ok(respone);
+				return Ok("message uploaded successfully!");
 			}
 			else
 			{
-				return BadRequest(respone);
+				return BadRequest("message uplaod failed");
 			}
 
 

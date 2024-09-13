@@ -8,18 +8,20 @@ namespace Backend.Controllers
 
 
 	[ApiController]
-	[Route("/getMessage")]
-	public class GetMessageController : ControllerBase
+	[Route("/api/conversation")]
+	public class Conversation : ControllerBase
 	{
 
+		private IApplicationConfiguration appConfig;
 		private string connectionString;
 
-		public GetMessageController(IApplicationConfiguration appConfig)
+		public Conversation(IApplicationConfiguration appConfig)
 		{
-			connectionString = appConfig.connectionString;
+			this.appConfig = appConfig;
+			connectionString = this.appConfig.ConnectionString;
 		}
 
-		[HttpGet]
+		[HttpGet("getMessage/{senderId}/{receiverId}")]
 		public async Task<IActionResult> GetMessage(int senderId, int receiverId)
 		{
 			Message messageToReturn = new Message();
@@ -35,22 +37,12 @@ namespace Backend.Controllers
 				return NotFound(JsonConvert.SerializeObject(null));
 			}
 		}
-	}
-	[ApiController]
-	[Route("/getConversation")]
-	public class getConversationController : ControllerBase
-	{
-		private string connectionString;
 
-		public getConversationController(IApplicationConfiguration appConfig)
-		{
-			connectionString = appConfig.connectionString;
-		}
 
-		[HttpGet]
+		[HttpGet("getConvo/{senderId}/{receiverId}/{count}")]
 		public async Task<IActionResult> getConveersation(int senderId, int receiverId, int count)
 		{
-			List<Message> messages = new List<Message>();
+			List<Message>? messages = new List<Message>();
 			GetConvo request = new GetConvo(this.connectionString);
 			messages = await request.GetConversation(senderId, receiverId, count);
 
