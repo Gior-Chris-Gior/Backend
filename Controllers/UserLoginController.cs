@@ -7,7 +7,7 @@ using System.Text.Json.Nodes;
 namespace Backend.Controllers
 {
 	[ApiController]
-	[Route("/UserLogin")]
+	[Route("/api/user")]
 	public class UserLoginController : ControllerBase
 	{
 		private string connectionString;
@@ -18,22 +18,22 @@ namespace Backend.Controllers
 			connectionString = appConfig.connectionString;
 			encoderSecret = appConfig.encoderSecret;
 		}
-		[HttpGet]
+		[HttpPost("login")]
 		public async Task<IActionResult> UserLogin(JsonObject? credentials)
 		{
 			var request = new UserLogin(this.connectionString, this.encoderSecret);
-			if (credentials == null) return Unauthorized("");
+			if (credentials is null) return Unauthorized("Please fill in Credentials");
 			Credentials creds = JsonConvert.DeserializeObject<Credentials>(credentials.ToString());
 
-			string token = await request.getUser(creds);
+			(string token, int role) = await request.getUser(creds);
 
 			if (token != "")
 			{
-				return Ok(token);
+				return Ok(new { token = token, role = role });
 			}
 			else
 			{
-				return Unauthorized(token);
+				return Unauthorized("Not authorized. Wrong PW or Email");
 			}
 		}
 	}
