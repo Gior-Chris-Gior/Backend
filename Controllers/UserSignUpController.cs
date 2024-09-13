@@ -19,7 +19,7 @@ namespace Backend.Controllers
         public UserSignUpController(IApplicationConfiguration appConfig)
         {
             this.appConfig = appConfig;
-            this.connectionString = this.appConfig.ConnectionString;
+            this.connectionString = this.appConfig.connectionString;
         }
 
         [HttpPost("SignUp")]

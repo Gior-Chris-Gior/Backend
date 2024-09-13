@@ -18,7 +18,7 @@ namespace Backend.Controllers
 		public Conversation(IApplicationConfiguration appConfig)
 		{
 			this.appConfig = appConfig;
-			connectionString = this.appConfig.ConnectionString;
+			connectionString = this.appConfig.connectionString;
 		}
 
 		[HttpGet("getMessage/{senderId}/{receiverId}")]

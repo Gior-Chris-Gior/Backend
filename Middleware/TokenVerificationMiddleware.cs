@@ -25,7 +25,7 @@ namespace Backend.Middleware
 		{
 			await Console.Out.WriteLineAsync("token verification Middleware invoked");
 			// Check if the request is for the login endpoint
-			if (context.Request.Path.StartsWithSegments("/UserLogin"))
+			if (context.Request.Path.StartsWithSegments("/api/user/login"))
 			{
 				await _next(context);
 				return;
@@ -80,7 +80,7 @@ namespace Backend.Middleware
 				int requestId = -1;
 				try
 				{
-					requestId = Int32.Parse(context.Request.Headers["userId"]);
+					//requestId = Int32.Parse(context.Request.Headers["userId"]);
 				}
 				catch (FormatException)
 				{
@@ -89,12 +89,12 @@ namespace Backend.Middleware
 					return;
                 }
 				long tokenId = (long)payload["id"];
-				if (requestId != tokenId)
-				{
-					context.Response.StatusCode = 401;
-					await context.Response.WriteAsync("Request User ID / token ID mismatch.");
-					return;
-				}
+				//if (requestId != tokenId)
+				//{
+				//	context.Response.StatusCode = 401;
+				//	await context.Response.WriteAsync("Request User ID / token ID mismatch.");
+				//	return;
+				//}
 				context.Items["userId"] = tokenId;
 				await _next(context);
 				return;

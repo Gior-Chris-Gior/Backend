@@ -19,7 +19,7 @@ public class ArticlesController : ControllerBase
 
     public ArticlesController(IApplicationConfiguration appConfig)
     {
-        _connectionString = appConfig.ConnectionString;
+        _connectionString = appConfig.connectionString;
         _articleService = new GetArticle(_connectionString);
         _createArticleService = new CreateArticle(_connectionString);
         _updateArticleService = new UpdateArticle(_connectionString);

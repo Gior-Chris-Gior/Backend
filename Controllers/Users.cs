@@ -16,7 +16,7 @@ namespace Backend.Controllers
 		public Users(IApplicationConfiguration appConfig)
 		{
 			this.appConfig = appConfig;
-			connectionString = this.appConfig.ConnectionString;
+			connectionString = this.appConfig.connectionString;
 		}
 		[HttpGet("user/{userId}")]
 		public async Task<IActionResult> GetUser(int userId)

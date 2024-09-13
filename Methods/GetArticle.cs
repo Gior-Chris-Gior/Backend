@@ -35,7 +35,7 @@ public class GetArticle
 
             // First query to fetch the article data
             string articleQuery = @"
-            SELECT a.id, a.title, user.name, user.lastname, a.description, a.multimedia, a.likes, a.topics, a.user_id
+            SELECT a.id, a.title, user.name, user.lastname, a.description, a.multimedia, a.likes, a.topics, a.user_id, a.created_at
             FROM article a
             JOIN user on a.user_id = user.id
             WHERE a.id = @Id";
@@ -60,6 +60,7 @@ public class GetArticle
                             Description = reader.GetString("description"),
                             Multimedia = reader.GetString("multimedia"),
                             Likes = reader.GetInt32("likes"),
+                            Created_at = reader.GetString("created_at"),
                             Topics = reader["topics"] != DBNull.Value
                                 ? reader.GetString("topics").Split(',').Select(topic => topic.Trim()).ToList()
                                 : new List<string>(),

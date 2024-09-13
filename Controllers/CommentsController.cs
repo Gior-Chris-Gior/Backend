@@ -15,7 +15,7 @@ public class CommentsController : ControllerBase
 
     public CommentsController(IApplicationConfiguration appConfig)
     {
-        _connectionString = appConfig.ConnectionString;
+        _connectionString = appConfig.connectionString;
         _createCommentService = new CreateComment(_connectionString);
         _updateCommentService = new UpdateComment(_connectionString);
         _deleteCommentService = new DeleteComment(_connectionString);

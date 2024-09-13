@@ -28,7 +28,7 @@ namespace DatabaseCommunication
 		public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
 		{
 
-			//app.UseTokenVerificationMiddleware();
+			app.UseTokenVerificationMiddleware();
 			app.UseDontCrashMiddleware();
 
 			if (env.IsDevelopment())

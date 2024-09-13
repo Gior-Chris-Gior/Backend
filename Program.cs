@@ -16,7 +16,7 @@ builder.Services.AddSwaggerGen();
 var app = builder.Build();
 
 app.UseDontCrashMiddleware();
-//app.UseTokenVerificationMiddleware();
+app.UseTokenVerificationMiddleware();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
