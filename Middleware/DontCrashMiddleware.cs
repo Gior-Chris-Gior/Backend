@@ -34,21 +34,21 @@
 				await Console.Out.WriteLineAsync($"Task failed-- Elapsed Time {elapsedMillis} ms.");
 
 
-                httpContext.Response.StatusCode = 404; // Unauthorized
-                await httpContext.Response.WriteAsync("[MIDDLEWARE LOGS] Error:" + ex.Message);
+				httpContext.Response.StatusCode = 404; // Unauthorized
+				await httpContext.Response.WriteAsync("[MIDDLEWARE LOGS] Error:" + ex.Message);
 
-                return;
-                //// Return a NotFound response
-                //httpContext.Response.StatusCode = StatusCodes.Status404NotFound;
-                //await httpContext.Response.WriteAsync("Resource not found");
-                //httpContext.Response.StatusCode = StatusCodes.Status423Locked;
-                //await httpContext.Response.WriteAsync("Resource not found");
+				return;
+				//// Return a NotFound response
+				//httpContext.Response.StatusCode = StatusCodes.Status404NotFound;
+				//await httpContext.Response.WriteAsync("Resource not found");
+				//httpContext.Response.StatusCode = StatusCodes.Status423Locked;
+				//await httpContext.Response.WriteAsync("Resource not found");
 
-            }
+			}
 
-        }
+		}
 
-
+	}
 
 
 	public static class DontCrashMiddlewareExtension
@@ -60,6 +60,6 @@
 	}
 
 
-
+	
 
 }
