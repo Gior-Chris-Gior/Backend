@@ -22,18 +22,18 @@
                     await connection.OpenAsync();
                     string query = @"
                     UPDATE article
-                    SET title = @Title, user_id = @AuthorId, description = @Description,
-                        multimedia = @Multimedia, likes = @Likes, topics = @Topics
+                    SET title = @Title, description = @Description,
+                        multimedia = @Multimedia, topics = @Topics
                     WHERE id = @Id";
 
                     using (var command = new MySqlCommand(query, connection))
                     {
                         command.Parameters.AddWithValue("@Id", article.Id);
                         command.Parameters.AddWithValue("@Title", article.Title);
-                        command.Parameters.AddWithValue("@AuthorId", article.Author);
+                        //command.Parameters.AddWithValue("@AuthorId", article.Author);
                         command.Parameters.AddWithValue("@Description", article.Description);
                         command.Parameters.AddWithValue("@Multimedia", article.Multimedia);
-                        command.Parameters.AddWithValue("@Likes", article.Likes);
+                        //command.Parameters.AddWithValue("@Likes", article.Likes);
                         command.Parameters.AddWithValue("@Topics", topicsString);
 
                         int rowsAffected = await command.ExecuteNonQueryAsync();
