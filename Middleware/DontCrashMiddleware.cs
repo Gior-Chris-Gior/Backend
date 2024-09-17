@@ -58,8 +58,5 @@
 			return builder.UseMiddleware<Middleware.DontCrashMiddleware>();
 		}
 	}
-
-
 	
-
 }
