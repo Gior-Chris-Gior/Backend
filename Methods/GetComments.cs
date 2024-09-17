@@ -97,7 +97,7 @@ public class GetComments
             FROM user_comments_on_article c
             WHERE c.id=@Id";
 
-            Comment comment = new Comment();
+            Comment comment = null;
 
             using (var command = new MySqlCommand(query, connection))
             {

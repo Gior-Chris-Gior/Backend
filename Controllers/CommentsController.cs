@@ -27,7 +27,7 @@ public class CommentsController : ControllerBase
     [HttpGet("fetch/{commentId}")]
     public async Task<IActionResult> FetchComment(int commentId)
     {
-        Comment response = await _getCommentService.GetCommentAsync(commentId);
+        var response = await _getCommentService.GetCommentAsync(commentId);
         if (response is null)
         {
             return NotFound("Comment doesn't exist...");
