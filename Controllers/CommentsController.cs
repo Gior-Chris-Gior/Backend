@@ -3,8 +3,9 @@ using Backend.Modules;
 using Backend.Methods;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
+using Newtonsoft.Json;
 
-[Route("api/comments")]
+[Route("api/articles/comments")]
 [ApiController]
 public class CommentsController : ControllerBase
 {
@@ -12,14 +13,38 @@ public class CommentsController : ControllerBase
     private readonly CreateComment _createCommentService;
     private readonly UpdateComment _updateCommentService;
     private readonly DeleteComment _deleteCommentService;
+    private readonly GetComments _getCommentService;
 
     public CommentsController(IApplicationConfiguration appConfig)
     {
         _connectionString = appConfig.connectionString;
+        _getCommentService = new GetComments(_connectionString);
         _createCommentService = new CreateComment(_connectionString);
         _updateCommentService = new UpdateComment(_connectionString);
         _deleteCommentService = new DeleteComment(_connectionString);
     }
+
+    [HttpGet("fetch/{commentId}")]
+    public async Task<IActionResult> FetchComment(int commentId)
+    {
+        Comment response = await _getCommentService.GetCommentAsync(commentId);
+        if (response is null)
+        {
+            return NotFound("Comment doesn't exist...");
+        }
+        else
+        {
+            return Ok(response);
+        }
+    }
+
+    [HttpGet("fetch/byArticle/{articleId}/{pageNumber}")]
+    public async Task<IActionResult> FetchComments(int articleId, int pageNumber)
+    {
+        var response = await _getCommentService.GetCommentsAsync(articleId, pageNumber);
+        return Ok(response);
+    }
+
 
     [HttpPost("create")]
     public async Task<IActionResult> CreateComment([FromBody] Comment comment)
@@ -27,49 +52,30 @@ public class CommentsController : ControllerBase
         bool result = await _createCommentService.ExecuteAsync(comment);
         if (result)
         {
-            return Created("", comment);  // Simplified response indicating creation
+            return Ok("Comment created successfully!");
         }
         return BadRequest("Error creating comment");
     }
 
-
-    [HttpPost("create/manuel")]
-    public async Task<IActionResult> CreateComment_Test(int user_id, int article_id, string content)
-    {
-        Comment comment = new Comment
-        {
-            ArticleId = article_id,
-            CommentorId = user_id,
-            CommentText = content,
-            created_at = DateTime.Now.ToString()
-        };
-        bool result = await _createCommentService.ExecuteAsync(comment);
-        if (result)
-        {
-            return Ok($"created comment: {comment}");  // Simplified response indicating creation
-        }
-        return BadRequest("Error creating comment");
-    }
-
-    [HttpPut]
+    [HttpPut("update")]
     public async Task<IActionResult> UpdateComment([FromBody] Comment comment)
     {
         bool result = await _updateCommentService.ExecuteAsync(comment);
         if (result)
         {
-            return Ok(comment);
+            return Ok("Comment updated successfully!");
         }
-        return BadRequest("Error updating comment");
+        return NotFound("Comment not found");
     }
 
-    [HttpDelete("{id}")]
+    [HttpDelete("delete/{id}")]
     public async Task<IActionResult> DeleteComment(int id)
     {
         bool result = await _deleteCommentService.ExecuteAsync(id);
         if (result)
         {
-            return NoContent();
+            return Ok("Comment deleted successfully!");
         }
-        return NotFound();
+        return NotFound("No comment with such Id found...");
     }
 }

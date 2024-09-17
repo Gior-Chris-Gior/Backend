@@ -1,1 +1,1 @@
-server=ls-4d948f657b2b098eb64f63fbe0a0a866cde68d7c.csozwguafcz0.eu-central-1.rds.amazonaws.com;uid=dbmasteruser;pwd=Ogiorgouleinaimiapapia;database=mydb
+server=mydb-project.mysql.database.azure.com;uid=dbmasteruser;pwd=Ogiorgouleinaimiapapia123;database=mydb

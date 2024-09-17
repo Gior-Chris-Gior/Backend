@@ -73,10 +73,12 @@ public class GetArticle
             {
                 // Second query to fetch the comments for the article
                 string commentsQuery = @"
-                SELECT comment, user_id
+                SELECT id, comment, user_id, created_at
                 FROM user_comments_on_article
-                WHERE article_id = @ArticleId";
-
+                WHERE article_id = @ArticleId
+                ORDER BY created_at DESC
+                LIMIT 10";
+                
                 using (var commentCommand = new MySqlCommand(commentsQuery, connection))
                 {
                     commentCommand.Parameters.AddWithValue("@ArticleId", id);
@@ -89,7 +91,9 @@ public class GetArticle
                             {
                                 ArticleId = id, // Same as the article ID we're fetching 
                                 CommentorId = reader.GetInt32("user_id"),
-                                CommentText = reader.GetString("comment")
+                                CommentText = reader.GetString("comment"),
+                                Id = reader.GetInt32("id"),
+                                created_at = reader.GetString("created_at")
                             };
 
                             article.Comments.Add(comment);
