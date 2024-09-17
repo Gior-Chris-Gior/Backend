@@ -26,7 +26,8 @@
                 {
                     command.Parameters.AddWithValue("@Content", notification.content);
                     command.Parameters.AddWithValue("@UserId", notification.user_id);
-                    command.Parameters.AddWithValue("@Date", notification.date);
+                    string created_at = notification.date is null ? DateTime.Now.ToString() : notification.date;
+                    command.Parameters.AddWithValue("@Date", created_at);
                     command.Parameters.AddWithValue("@Type", notification.type);
                     command.Parameters.AddWithValue("@SourceId", notification.source_id);
                     int rowsAffected = await command.ExecuteNonQueryAsync();

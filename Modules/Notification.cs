@@ -7,6 +7,6 @@
         public int source_id { get; set; }
         public string type { get; set; }
         public string content { get; set; }
-        public string date { get; set; }
+        public string? date { get; set; }
     }
 }
