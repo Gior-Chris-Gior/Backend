@@ -21,7 +21,7 @@ public class CommentsController : ControllerBase
         _deleteCommentService = new DeleteComment(_connectionString);
     }
 
-    [HttpPost]
+    [HttpPost("create")]
     public async Task<IActionResult> CreateComment([FromBody] Comment comment)
     {
         bool result = await _createCommentService.ExecuteAsync(comment);
@@ -33,14 +33,15 @@ public class CommentsController : ControllerBase
     }
 
 
-    [HttpPost("manuel")]
+    [HttpPost("create/manuel")]
     public async Task<IActionResult> CreateComment_Test(int user_id, int article_id, string content)
     {
         Comment comment = new Comment
         {
             ArticleId = article_id,
             CommentorId = user_id,
-            CommentText = content
+            CommentText = content,
+            created_at = DateTime.Now.ToString()
         };
         bool result = await _createCommentService.ExecuteAsync(comment);
         if (result)
