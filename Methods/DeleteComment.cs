@@ -17,7 +17,7 @@
             using (var connection = new MySqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                string query = "DELETE FROM comments WHERE CommentId = @Id";
+                string query = "DELETE FROM user_comments_on_article WHERE id= @Id";
 
                 using (var command = new MySqlCommand(query, connection))
                 {

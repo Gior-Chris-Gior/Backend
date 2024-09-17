@@ -19,22 +19,18 @@
             {
                 await connection.OpenAsync();
                 string query = @"
-                UPDATE professional_comments_on_article
-                SET  comment= @CommentText
-                WHERE user_id = @CommentorId AND article_id = @ArticleId";
+                UPDATE user_comments_on_article
+                SET comment= @CommentText
+                WHERE id=@Id";
 
                 using (var command = new MySqlCommand(query, connection))
                 {
+                    command.Parameters.AddWithValue("@Id", comment.Id);
                     command.Parameters.AddWithValue("@CommentText", comment.CommentText);
-                    command.Parameters.AddWithValue("@CommentorId", comment.CommentorId);
-                    command.Parameters.AddWithValue("@ArticleId", comment.ArticleId);
-                    
-
                     int rowsAffected = await command.ExecuteNonQueryAsync();
                     return rowsAffected > 0;
                 }
             }
         }
     }
-
 }
