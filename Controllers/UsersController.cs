@@ -1,5 +1,5 @@
 ﻿using Backend.Interfaces;
-using Backend.Methods;
+using Backend.Methods.Users;
 using Backend.Modules;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
@@ -7,7 +7,7 @@ using System.Text.Json.Nodes;
 using System.Threading.RateLimiting;
 namespace Backend.Controllers
 {
-	[ApiController]
+    [ApiController]
 	[Route("/api/users")]
 	public class UsersController : ControllerBase
 	{

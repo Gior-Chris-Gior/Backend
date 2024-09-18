@@ -5,7 +5,7 @@ using System.Globalization;
 using JWT.Algorithms;
 using JWT;
 using JWT.Serializers;
-namespace Backend.Methods
+namespace Backend.Methods.Users
 {
     public class UserLogin
     {
@@ -16,19 +16,19 @@ namespace Backend.Methods
 
         public UserLogin(string connectionString, string secret)
         {
-            this._connectionString = connectionString;
-            this._secret = secret;
+            _connectionString = connectionString;
+            _secret = secret;
         }
 
         public async Task<(string, int)> getUser(Credentials creds)
         {
             try
             {
-                this._connection = new MySqlConnection(this._connectionString);
-                await this._connection.OpenAsync();
+                _connection = new MySqlConnection(_connectionString);
+                await _connection.OpenAsync();
                 string sqlQuery = $"SELECT id, role FROM user WHERE email = \"{creds.email}\" AND password = \"{creds.password}\"";
 
-                using (MySqlCommand command = new MySqlCommand(sqlQuery, this._connection))
+                using (MySqlCommand command = new MySqlCommand(sqlQuery, _connection))
                 {
                     using (MySqlDataReader reader = command.ExecuteReader())
                     {
