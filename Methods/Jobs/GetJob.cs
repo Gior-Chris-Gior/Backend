@@ -1,0 +1,268 @@
+﻿using Backend.Modules;
+using MySql.Data.MySqlClient;
+using Mysqlx.Crud;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.Design;
+using System.Data;
+using System.Threading.Tasks;
+
+/// <summary>
+/// NEEDS REFINEMENT. ALL THESE DO THE SAME THINGS WITH DIFFERENT QUERIES
+/// WE SHOULD HAVE ONE FUNCTION THAT FETCHES COMMENTS BY A PARAMETER QUERY AND ALL THE OTHERS TO JUST CREATE THE QUERY
+/// NOT THAT IT MATTERS NOW, THAT WE ARE SO LATE -17.09.2024
+/// </summary>
+public class GetJob
+{
+    private readonly string _connectionString;
+    private readonly int LIMIT = 10; //DON'T CHANGE
+
+    public GetJob(string connectionString)
+    {
+        _connectionString = connectionString;
+    }
+
+    /// <summary>
+    /// Returns Jobs in Pages/Batches
+    /// </summary>
+    /// <param name="pageNumber"></param>
+    /// <returns></returns>
+    public async Task<List<Job>> GetJobsAsync(int pageNumber=0)
+    {
+        if (pageNumber < 0)
+        {
+            return new List<Job>();
+        }
+
+        int offset = pageNumber * LIMIT;
+        var jobs = new List<Job>();
+
+        using (var connection = new MySqlConnection(_connectionString))
+        {
+            await connection.OpenAsync();
+
+            // Query to fetch articles with author info and their comments
+            string query = @"
+            SELECT j.id as JId, j.position, user.name, user.lastname, j.description, j.multimedia, j.apply_count, j.topics, j.issuer_id, j.created_at
+            FROM job_post j
+            JOIN user on j.issuer_id = user.id
+            LIMIT @Limit
+            OFFSET @Offset";
+
+            using (var command = new MySqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@Limit", LIMIT);
+                command.Parameters.AddWithValue("@Offset", offset);
+
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+
+                        var job = new Job
+                        {
+                            Id = reader.GetInt32("JId"),
+                            Position = reader.GetString("position"),
+                            IssuerId = reader.GetInt32("issuer_id"),
+                            Issuer = string.Concat(reader.GetString("name"), " ", reader.GetString("lastname")),
+                            Description = reader.GetString("description"),
+                            Multimedia = reader.GetString("multimedia"),
+                            Topics = reader["topics"] != DBNull.Value
+                                ? reader.GetString("topics").Split(',').Select(topic => topic.Trim()).ToList()
+                                : new List<string>(),
+                            ApplyCount = reader.GetInt32("apply_count"),
+                            Created_at = reader.GetString("created_at")
+                        };
+                        jobs.Add(job);
+                    }
+                }
+            }
+        }
+        return jobs;
+    }
+
+
+   /// <summary>
+   /// Fetch Job on id
+   /// </summary>
+   /// <param name="id"></param>
+   /// <returns></returns>
+    public async Task<Job> GetJobAsync(int id)
+    {
+        using (var connection = new MySqlConnection(_connectionString))
+        {
+            await connection.OpenAsync();
+
+            string query = @"
+            SELECT j.id as JId, j.position, user.name, user.lastname, j.description, j.multimedia, j.apply_count, j.topics, j.issuer_id, j.created_at
+            FROM job_post j
+            JOIN user on j.issuer_id = user.id
+            WHERE j.id = @Id";
+
+            Job job = new Job();
+            using (var command = new MySqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@Id", id);
+
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+
+                        job.Id = reader.GetInt32("JId");
+                        job.Position = reader.GetString("position");
+                        job.IssuerId = reader.GetInt32("issuer_id");
+                        job.Issuer = string.Concat(reader.GetString("name"), " ", reader.GetString("lastname"));
+                        job.Description = reader.GetString("description");
+                        job.Multimedia = reader.GetString("multimedia");
+                        job.ApplyCount = reader.GetInt32("apply_count");
+                        job.Created_at = reader.GetString("created_at");
+                        job.Topics = reader["topics"] != DBNull.Value
+                                ? reader.GetString("topics").Split(',').Select(topic => topic.Trim()).ToList()
+                                : new List<string>();
+                       
+
+                    }
+                }
+            }
+            if (job.Id == 0 && job.Description is null)
+            {
+                return null;
+            }
+            else
+            {
+                return job;
+            }
+        }
+        
+    }
+
+
+
+    public async Task<List<Job>> SearchJobsByContentAsync(string searchText)
+    {
+        var jobs = new List<Job>();
+
+        using (var connection = new MySqlConnection(_connectionString))
+        {
+            await connection.OpenAsync();
+
+            // Query to fetch articles with author info and their comments
+            string query = @"
+                        SELECT 
+                            j.id AS JId, 
+                            j.position, 
+                            j.description, 
+                            j.multimedia, 
+                            j.apply_count, 
+                            j.topics, 
+                            j.issuer_id, 
+                            j.created_at,
+                            u.name, 
+                            u.lastname
+                        FROM 
+                            job_post j
+                        JOIN 
+                            user u ON j.issuer_id = u.id
+                        WHERE 
+                            j.description LIKE @searchText";
+
+            using (var command = new MySqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@searchText", "%" + searchText + "%");
+
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+
+                        Job job = new Job
+                        {
+                            Id = reader.GetInt32("JId"),                           
+                            Position = reader.GetString("position"),
+                            Issuer = string.Concat(reader.GetString("name"), " ", reader.GetString("lastname")),
+                            IssuerId = reader.GetInt32("issuer_id"),
+                            Description = reader.GetString("description"),
+                            Multimedia = reader.GetString("multimedia"),
+                            ApplyCount = reader.GetInt32("apply_count"),
+                            Topics = reader["topics"] != DBNull.Value
+                                ? reader.GetString("topics").Split(',').Select(topic => topic.Trim()).ToList()
+                                : new List<string>(),
+                            Created_at = reader.GetString("created_at")
+                        };
+                        jobs.Add(job);
+                    }
+                }
+            }
+        }
+
+        return jobs; // Return the list of articles
+    }
+
+
+
+    public async Task<List<Job>> SearchJobsByPositionAsync(string searchText)
+    {
+        var jobs = new List<Job>();
+
+        using (var connection = new MySqlConnection(_connectionString))
+        {
+            await connection.OpenAsync();
+
+            // Query to fetch articles with author info and their comments
+            string query = @"
+                        SELECT 
+                            j.id AS JId, 
+                            j.position, 
+                            j.description, 
+                            j.multimedia, 
+                            j.apply_count, 
+                            j.topics, 
+                            j.issuer_id, 
+                            j.created_at,
+                            u.name, 
+                            u.lastname
+                        FROM 
+                            job_post j
+                        JOIN 
+                            user u ON j.issuer_id = u.id
+                        WHERE 
+                            j.position LIKE @searchText";
+
+            using (var command = new MySqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@searchText", "%" + searchText + "%");
+
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+
+                        Job job = new Job
+                        {
+                            Id = reader.GetInt32("JId"),
+                            Position = reader.GetString("position"),
+                            Issuer = string.Concat(reader.GetString("name"), " ", reader.GetString("lastname")),
+                            IssuerId = reader.GetInt32("issuer_id"),
+                            Description = reader.GetString("description"),
+                            Multimedia = reader.GetString("multimedia"),
+                            ApplyCount = reader.GetInt32("apply_count"),
+                            Topics = reader["topics"] != DBNull.Value
+                                ? reader.GetString("topics").Split(',').Select(topic => topic.Trim()).ToList()
+                                : new List<string>(),
+                            Created_at = reader.GetString("created_at")
+                        };
+                        jobs.Add(job);
+                    }
+                }
+            }
+        }
+
+        return jobs; // Return the list of articles
+    }
+
+
+}
+
+
+

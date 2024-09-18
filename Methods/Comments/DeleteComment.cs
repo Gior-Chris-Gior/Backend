@@ -1,4 +1,4 @@
-﻿namespace Backend.Methods
+﻿namespace Backend.Methods.Comments
 {
     using MySql.Data.MySqlClient;
     using System.Threading.Tasks;

@@ -9,7 +9,7 @@ namespace Backend.Methods
         private MySqlConnection _connection;
 
         private string _connectionString;
-
+        private int LIMIT = 10;
 
         public getUser(string connectionString)
         {
@@ -82,10 +82,10 @@ namespace Backend.Methods
         }
 
 
-        public async Task<List<User>> GetAllUsersAsync(int limit, int pageNumber)
+        public async Task<List<User>> GetAllUsersAsync( int pageNumber)
         {
             var users = new List<User>();
-            int offset = pageNumber * limit;
+            int offset = pageNumber * LIMIT;
 
             try
             {
@@ -93,7 +93,7 @@ namespace Backend.Methods
                 using (var connection = new MySqlConnection(this._connectionString))
                 {
                     await connection.OpenAsync();
-                    string sqlQuery = $"SELECT * FROM user LIMIT {limit} OFFSET {offset}";
+                    string sqlQuery = $"SELECT * FROM user LIMIT {LIMIT} OFFSET {offset}";
 
                     // Create and configure the MySqlCommand object
                     using (var command = new MySqlCommand(sqlQuery, connection))

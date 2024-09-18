@@ -1,5 +1,5 @@
 ﻿using Backend.Interfaces;
-using Backend.Methods;
+using Backend.Methods.Notifications;
 using Backend.Modules;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;

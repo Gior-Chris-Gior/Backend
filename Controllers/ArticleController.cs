@@ -1,11 +1,11 @@
 ﻿using Backend.Interfaces;
 using Backend.Modules;
-using Backend.Methods;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Reflection.PortableExecutable;
+using Backend.Methods.Articles;
 
 [Route("api/articles")]
 [ApiController]
@@ -120,7 +120,7 @@ public class ArticlesController : ControllerBase
         {
             return NotFound("No articles for this querry were found");
         }
-        return Ok(JsonConvert.SerializeObject(articles));
+        return Ok(articles);
     }
 
     [HttpGet("search/author/{author}")]

@@ -1,9 +1,9 @@
 ﻿using Backend.Interfaces;
 using Backend.Modules;
-using Backend.Methods;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
+using Backend.Methods.Comments;
 
 [Route("api/articles/comments")]
 [ApiController]
@@ -30,7 +30,7 @@ public class CommentsController : ControllerBase
         var response = await _getCommentService.GetCommentAsync(commentId);
         if (response is null)
         {
-            return NotFound("Comment doesn't exist...");
+            return NotFound($"Comment with id:{commentId} doesn't exist...");
         }
         else
         {

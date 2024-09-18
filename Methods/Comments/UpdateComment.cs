@@ -1,15 +1,14 @@
-﻿namespace Backend.Methods
+﻿namespace Backend.Methods.Comments
 {
     using Backend.Modules;
     using MySql.Data.MySqlClient;
-    using System;
     using System.Threading.Tasks;
 
-    public class CreateComment
+    public class UpdateComment
     {
         private readonly string _connectionString;
 
-        public CreateComment(string connectionString)
+        public UpdateComment(string connectionString)
         {
             _connectionString = connectionString;
         }
@@ -20,21 +19,18 @@
             {
                 await connection.OpenAsync();
                 string query = @"
-                INSERT INTO user_comments_on_article (article_id, user_id, comment, created_at)
-                VALUES (@ArticleId, @CommentorId, @CommentText, @Created_At)";
+                UPDATE user_comments_on_article
+                SET comment= @CommentText
+                WHERE id=@Id";
 
                 using (var command = new MySqlCommand(query, connection))
                 {
-                    command.Parameters.AddWithValue("@ArticleId", comment.ArticleId);
-                    command.Parameters.AddWithValue("@CommentorId", comment.CommentorId);
+                    command.Parameters.AddWithValue("@Id", comment.Id);
                     command.Parameters.AddWithValue("@CommentText", comment.CommentText);
-                    string created_at = comment.created_at is null ? DateTime.Now.ToString() : comment.created_at;
-                    command.Parameters.AddWithValue("@Created_At", created_at);
                     int rowsAffected = await command.ExecuteNonQueryAsync();
                     return rowsAffected > 0;
                 }
             }
         }
     }
-
 }

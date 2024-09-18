@@ -1,4 +1,4 @@
-﻿namespace Backend.Methods
+﻿namespace Backend.Methods.Articles
 {
     using Backend.Modules;
     using MySql.Data.MySqlClient;

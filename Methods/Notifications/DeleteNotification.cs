@@ -1,4 +1,4 @@
-﻿namespace Backend.Methods
+﻿namespace Backend.Methods.Notifications
 {
     using MySql.Data.MySqlClient;
     using System.Threading.Tasks;
