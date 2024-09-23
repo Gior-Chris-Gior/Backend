@@ -86,12 +86,8 @@ namespace Backend.Methods.Convo
         }
 
         //to fetch whole convo and not one died parts, giorgouls is a bombastic side eye
-        public async Task<List<Message>?> GetConversation(int member1, int member2, int pageNumber)
+        public async Task<List<Message>> GetConversation(int member1, int member2, int pageNumber)
         {
-            if (pageNumber < 0)
-            {
-                return null;
-            }
             int offset = LIMIT * pageNumber;
             List<Message> messages = new List<Message>();
             _connection = new MySqlConnection(_connectionString);
@@ -145,15 +141,9 @@ namespace Backend.Methods.Convo
                             messages.Add(message);
                         }
                     }
-                    else
-                    {
-                        // No messages found between the users
-                        return null;
-                    }
                 }
             }
             return messages;
-
         }
     }
 }

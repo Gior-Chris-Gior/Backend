@@ -50,18 +50,14 @@ namespace Backend.Controllers
 		[HttpGet("fetch/conversation/{member1}/{member2}/{pageNumber}")]
 		public async Task<IActionResult> getConveersation(int member1, int member2, int pageNumber)
 		{
-			List<Message>? messages = new List<Message>();
+            if (pageNumber < 0)
+            {
+                return BadRequest("Page number can't be < 0");
+            }
+            List<Message> messages = [];
 			messages = await _convoService.GetConversation(member1, member2, pageNumber);
 
-			if (messages != null)
-			{
-			
-				return Ok(JsonConvert.SerializeObject(messages));
-			}
-			else
-			{
-				return BadRequest("PageNumber is below 0, no messages between these two uers or [INTERNAL ERROR]");
-			}
+			return Ok(messages);
 		}
 		/// <summary>
 		/// REQUIRES EXISTING MEMBERS ID
