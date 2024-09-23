@@ -1,13 +1,15 @@
-﻿namespace Backend.Methods
+﻿using Backend.Modules;
+using MySql.Data.MySqlClient;
+
+namespace Backend.Methods.Convo
+
 {
-    using MySql.Data.MySqlClient;
-    using System.Threading.Tasks;
-
-    public class DeleteComment
+    public class DeleteMessage
     {
-        private readonly string _connectionString;
+        private MySqlConnection _connection;
+        private string _connectionString;
 
-        public DeleteComment(string connectionString)
+        public DeleteMessage(string connectionString)
         {
             _connectionString = connectionString;
         }
@@ -17,7 +19,7 @@
             using (var connection = new MySqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                string query = "DELETE FROM user_comments_on_article WHERE id= @Id";
+                string query = "DELETE FROM messages WHERE id = @Id";
 
                 using (var command = new MySqlCommand(query, connection))
                 {
@@ -26,7 +28,9 @@
                     return affectedRows > 0;
                 }
             }
-        }
-    }
 
+        }
+
+
+    }
 }

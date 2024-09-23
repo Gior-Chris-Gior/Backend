@@ -1,11 +1,12 @@
 ﻿using Backend.Interfaces;
 using Backend.Modules;
-using Backend.Methods;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Reflection.PortableExecutable;
+using Backend.Methods.Articles;
+using Backend.Methods.Comments;
 
 [Route("api/articles")]
 [ApiController]
@@ -16,6 +17,7 @@ public class ArticlesController : ControllerBase
     private readonly CreateArticle _createArticleService;
     private readonly UpdateArticle _updateArticleService;
     private readonly DeleteArticle _deleteArticleService;
+    private readonly Like _like;
 
     public ArticlesController(IApplicationConfiguration appConfig)
     {
@@ -24,6 +26,7 @@ public class ArticlesController : ControllerBase
         _createArticleService = new CreateArticle(_connectionString);
         _updateArticleService = new UpdateArticle(_connectionString);
         _deleteArticleService = new DeleteArticle(_connectionString);
+        _like = new Like(_connectionString);
     }
 
     [HttpGet("fetch/{id}")]
@@ -120,7 +123,7 @@ public class ArticlesController : ControllerBase
         {
             return NotFound("No articles for this querry were found");
         }
-        return Ok(JsonConvert.SerializeObject(articles));
+        return Ok(articles);
     }
 
     [HttpGet("search/author/{author}")]
@@ -156,6 +159,67 @@ public class ArticlesController : ControllerBase
     }
 
 
+
+    [HttpPost("like/{user_id}/{article_id}")]
+    public async Task<IActionResult> LikeArticle(int user_id, int article_id)
+    {       
+
+        var response = await _like.Add(user_id,article_id);
+        if (response == 1)
+        {
+            return Ok($"User {user_id} liked article:{article_id} successfully!");
+        }
+        else if (response == 0)
+        {
+            return Ok($"User {user_id} already liked article:{article_id}...");
+        }
+        else
+        {
+            return BadRequest($"Error when User:{user_id} tries to like article:{article_id}");
+        }
+    
+    }
+
+
+    [HttpDelete("like/remove/{user_id}/{article_id}")]
+    public async Task<IActionResult> RemoveLikeArticle(int user_id, int article_id)
+    {
+
+        var response = await _like.Remove(user_id, article_id);
+        if (response == 1)
+        {
+            return Ok($"User {user_id} removed like from article:{article_id} successfully!");
+        }
+        else if (response == 0)
+        {
+            return Ok($"User {user_id} hasn't liked article:{article_id} to begin with!");
+        }
+        else
+        {
+            return BadRequest($"Error when User:{user_id} tries to remove like from article:{article_id}");
+        }
+
+    }
+
+
+    [HttpPut("like/update/{article_id}")]
+    public async Task<IActionResult> UpdateArticleLikeCount(int article_id)
+    {
+        bool? response = await _like.UpdateArticle(article_id);
+        if (response == true)
+        {
+            return Ok($"Article:{article_id} like count updated");
+        }
+        else
+        {
+            return BadRequest($"[INTERNAL ERROR] Can't update article:{article_id} like count");
+        }
+
+    }
+
+
+
+
     //[HttpGet("/access/getId/{authorId}/{title}")]
     //public async Task<IActionResult> RequestArticleId(int authorId, string title)
     //{
@@ -163,7 +227,7 @@ public class ArticlesController : ControllerBase
     //    {
     //        return BadRequest("Search query cannot be empty.");
     //    }
-        
+
     //    var response = await _articleService.GetArticleIdAsync(authorId, title);
     //    if (response is null)
     //    {

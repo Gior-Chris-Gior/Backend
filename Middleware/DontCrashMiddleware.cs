@@ -34,7 +34,7 @@
 				await Console.Out.WriteLineAsync($"Task failed-- Elapsed Time {elapsedMillis} ms.");
 
 
-				httpContext.Response.StatusCode = 404; // Unauthorized
+				httpContext.Response.StatusCode = 404; 
 				await httpContext.Response.WriteAsync("[MIDDLEWARE LOGS] Error:" + ex.Message);
 
 				return;
@@ -58,8 +58,5 @@
 			return builder.UseMiddleware<Middleware.DontCrashMiddleware>();
 		}
 	}
-
-
 	
-
 }

@@ -1,0 +1,115 @@
+﻿using Backend.Interfaces;
+using Backend.Methods.Users;
+using Backend.Modules;
+using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
+using System.Text.Json.Nodes;
+using System.Threading.RateLimiting;
+namespace Backend.Controllers
+{
+    [ApiController]
+	[Route("/api/users")]
+	public class UsersController : ControllerBase
+	{
+		private IApplicationConfiguration appConfig;
+		private string connectionString;
+        private readonly UserSignUp _signupService;
+        private readonly getUser _getUserService;
+        private readonly UserLogin _userLoginService;
+        private string encoderSecret;
+
+        public UsersController(IApplicationConfiguration appConfig)
+		{
+			this.appConfig = appConfig;
+            encoderSecret = appConfig.encoderSecret;
+            connectionString = this.appConfig.connectionString;
+            _signupService = new UserSignUp(connectionString);
+            _getUserService = new getUser(connectionString);
+            _userLoginService = new UserLogin(connectionString, this.encoderSecret);
+
+        }
+
+        [HttpPost("SignUp")]
+        public async Task<IActionResult> SignUp(JsonObject jsonuser)
+        {
+            if (jsonuser == null)
+            {
+                return BadRequest("Invalid JSON data");
+            }
+
+
+            var user = JsonConvert.DeserializeObject<User>(jsonuser.ToString());
+
+            // Check if the deserialization returned a valid object
+            if (jsonuser == null)
+            {
+                return BadRequest("Wrong data provided");
+            }
+
+            // If deserialization is successful, return a success response (e.g., 200 OK)
+            bool flag = await _signupService.user(user);
+            if (flag)
+            {
+                return Ok("sign up successfull");
+            }
+            else
+            {
+                return BadRequest("sign up failed");
+            }
+
+
+
+
+        }
+
+        [HttpPost("login")]
+        public async Task<IActionResult> UserLogin(JsonObject? credentials)
+        {
+            if (credentials is null) return Unauthorized("Please fill in Credentials");
+            Credentials creds = JsonConvert.DeserializeObject<Credentials>(credentials.ToString());
+
+            (string token, int role) = await _userLoginService.getUser(creds);
+
+            if (token != "")
+            {
+                return Ok(new { token = token, role = role });
+            }
+            else
+            {
+                return Unauthorized("Not authorized. Wrong PW or Email");
+            }
+        }
+
+
+        [HttpGet("user/{userId}")]
+		public async Task<IActionResult> GetUser(int userId)
+		{
+			var userToReturn = new User();
+			userToReturn = await _getUserService.GetUser(userId);
+			if (userToReturn != null)
+			{
+				return Ok(JsonConvert.SerializeObject(userToReturn));
+			}
+			else
+			{
+				return BadRequest("user not found");
+			}
+		}
+
+
+        [HttpGet("allUsers/{pageNumber}")]
+        public async Task<IActionResult> GetAllUsers(int pageNumber)
+        {
+            List<User> users = new List<User>();
+            users = await _getUserService.GetAllUsersAsync(pageNumber);
+            if (users != null)
+            {
+                return Ok(JsonConvert.SerializeObject(users));
+            }
+            else
+            {
+                return BadRequest("user not found");
+            }
+        }
+    }
+}

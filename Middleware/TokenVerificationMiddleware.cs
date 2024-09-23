@@ -37,7 +37,13 @@ namespace Backend.Middleware
 				return;
 			}
 
-			if (!context.Request.Headers.ContainsKey("token"))
+            if (context.Request.Path.StartsWithSegments("/ping"))
+            {
+                await _next(context);
+                return;
+            }
+
+            if (!context.Request.Headers.ContainsKey("token"))
 			{
 				context.Response.StatusCode = 401; // Unauthorized
 				await context.Response.WriteAsync("JWT is missing.");
@@ -96,7 +102,20 @@ namespace Backend.Middleware
 				//	return;
 				//}
 				context.Items["userId"] = tokenId;
-				await _next(context);
+
+
+
+                if (context.Request.Path.StartsWithSegments("/ping/admin"))
+                {
+					//modify to allow only moderators pls @GIOURGOUL_MIKRH_FWKIA
+                    await _next(context);
+                    return;
+                }
+
+
+
+
+                await _next(context);
 				return;
 			}
 		}

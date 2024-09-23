@@ -2,19 +2,19 @@
 using Backend.Modules;
 using System.Drawing.Printing;
 using System.Data;
-namespace Backend.Methods
+namespace Backend.Methods.Users
 {
     public class getUser
     {
         private MySqlConnection _connection;
 
         private string _connectionString;
-
+        private int LIMIT = 10;
 
         public getUser(string connectionString)
         {
-            this._connectionString = connectionString;
-            Console.WriteLine(this._connectionString);
+            _connectionString = connectionString;
+            Console.WriteLine(_connectionString);
 
 
         }
@@ -28,12 +28,12 @@ namespace Backend.Methods
         {
             try
             {
-                this._connection = new MySqlConnection(this._connectionString);
-                await this._connection.OpenAsync();
+                _connection = new MySqlConnection(_connectionString);
+                await _connection.OpenAsync();
                 string sqlQuery = $"SELECT * from user where id = @id";
 
                 // Create a MySqlCommand object with the query and connection
-                using (MySqlCommand command = new MySqlCommand(sqlQuery, this._connection))
+                using (MySqlCommand command = new MySqlCommand(sqlQuery, _connection))
                 {
                     command.Parameters.AddWithValue("@id", userId);
                     // Execute the command and obtain a data reader
@@ -82,18 +82,18 @@ namespace Backend.Methods
         }
 
 
-        public async Task<List<User>> GetAllUsersAsync(int limit, int pageNumber)
+        public async Task<List<User>> GetAllUsersAsync(int pageNumber)
         {
             var users = new List<User>();
-            int offset = pageNumber * limit;
+            int offset = pageNumber * LIMIT;
 
             try
             {
                 // Initialize the MySQL connection
-                using (var connection = new MySqlConnection(this._connectionString))
+                using (var connection = new MySqlConnection(_connectionString))
                 {
                     await connection.OpenAsync();
-                    string sqlQuery = $"SELECT * FROM user LIMIT {limit} OFFSET {offset}";
+                    string sqlQuery = $"SELECT * FROM user LIMIT {LIMIT} OFFSET {offset}";
 
                     // Create and configure the MySqlCommand object
                     using (var command = new MySqlCommand(sqlQuery, connection))

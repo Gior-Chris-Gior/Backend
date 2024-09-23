@@ -1,0 +1,102 @@
+﻿using Backend.Interfaces;
+using Backend.Methods.Convo;
+using Backend.Modules;
+using Google.Protobuf;
+using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
+using System.Text.Json.Nodes;
+namespace Backend.Controllers
+{
+
+	/// <summary>
+	/// GENERAL NOTE: USER ID ASSCOSIATING SENDER AND RECIEVER ID SHOULD ALWAYS BE EXISTENT, ERROR ELSEWHEN
+	/// </summary>
+    [ApiController]
+	[Route("/api/messages")]
+	public class MessagesController : ControllerBase
+	{
+
+		private IApplicationConfiguration appConfig;
+		private string connectionString;
+		private readonly GetMessage _convoService;
+		private readonly CreateMessage _mssgService;
+		private readonly DeleteMessage _mssgDeleteService;
+
+        public MessagesController(IApplicationConfiguration appConfig)
+		{
+			this.appConfig = appConfig;
+			connectionString = this.appConfig.connectionString;
+			_convoService = new GetMessage(this.connectionString);
+			_mssgService = new CreateMessage(this.connectionString);
+        }
+
+		[HttpGet("fetch/last/{senderId}/{receiverId}")]
+		public async Task<IActionResult> GetMessage(int senderId, int receiverId)
+		{
+	
+			Message response1 = await _convoService.GetLastMessage(senderId, receiverId);
+
+			if (response1 != null)
+			{
+                Console.WriteLine(response1.content);
+                return Ok(JsonConvert.SerializeObject(response1));
+			}
+			else
+			{
+				return NotFound($"No message was found");
+			}
+		}
+
+		[HttpGet("fetch/conversation/{member1}/{member2}/{pageNumber}")]
+		public async Task<IActionResult> getConveersation(int member1, int member2, int pageNumber)
+		{
+			List<Message>? messages = new List<Message>();
+			messages = await _convoService.GetConversation(member1, member2, pageNumber);
+
+			if (messages != null)
+			{
+			
+				return Ok(JsonConvert.SerializeObject(messages));
+			}
+			else
+			{
+				return BadRequest("PageNumber is below 0, no messages between these two uers or [INTERNAL ERROR]");
+			}
+		}
+		/// <summary>
+		/// REQUIRES EXISTING MEMBERS ID
+		/// </summary>
+		/// <param name="jsonMessage"></param>
+		/// <returns></returns>
+        [HttpPost("create")]
+        public async Task<IActionResult> PostMessage(JsonObject? jsonMessage)
+        {
+            Message message = JsonConvert.DeserializeObject<Message>(jsonMessage.ToString());
+
+            var respone = await _mssgService.ExecuteAsync(message);
+            if (respone)
+            {
+                return Ok("message uploaded successfully!");
+            }
+            else
+            {
+                return BadRequest("message uplaod failed");
+            }
+
+
+        }
+
+		[HttpDelete("delete/{id}")]
+        public async Task<IActionResult> DeleteMessageById(int id)
+        {
+            bool result = await _mssgDeleteService.ExecuteAsync(id);
+            if (result)
+            {
+                return Ok("Deleted successfuly");
+            }
+            return NotFound($"Message with id:{id} wasn't found or deletion failed");
+        }
+
+		
+    }
+}

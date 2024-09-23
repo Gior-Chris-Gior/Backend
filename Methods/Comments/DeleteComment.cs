@@ -1,27 +1,23 @@
-﻿namespace Backend.Methods
+﻿namespace Backend.Methods.Comments
 {
     using MySql.Data.MySqlClient;
     using System.Threading.Tasks;
 
-    public class DeleteNotification
+    public class DeleteComment
     {
         private readonly string _connectionString;
 
-        public DeleteNotification(string connectionString)
+        public DeleteComment(string connectionString)
         {
             _connectionString = connectionString;
         }
-        /// <summary>
-        /// CHECK LATER FOR MATCHING ID WITH HTTP SHARED CONTEXT FROM MIDDLEWARE
-        /// </summary>
-        /// <param name="id"></param>
-        /// <returns></returns>
+
         public async Task<bool> ExecuteAsync(int id)
         {
             using (var connection = new MySqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                string query = "DELETE FROM notifications WHERE id = @Id";
+                string query = "DELETE FROM user_comments_on_article WHERE id= @Id";
 
                 using (var command = new MySqlCommand(query, connection))
                 {
@@ -32,4 +28,5 @@
             }
         }
     }
+
 }

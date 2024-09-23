@@ -1,7 +1,7 @@
 ﻿using MySql.Data.MySqlClient;
 using Backend.Modules;
 using System.Drawing.Printing;
-namespace Backend.Methods
+namespace Backend.Methods.Users
 {
     public class UserSignUp
     {
@@ -12,8 +12,8 @@ namespace Backend.Methods
 
         public UserSignUp(string connectionString)
         {
-            this._connectionString = connectionString;
-            Console.WriteLine(this._connectionString);
+            _connectionString = connectionString;
+            Console.WriteLine(_connectionString);
 
 
         }
@@ -26,13 +26,13 @@ namespace Backend.Methods
             try
             {
 
-                this._connection = new MySqlConnection(this._connectionString);
-                await this._connection.OpenAsync();
+                _connection = new MySqlConnection(_connectionString);
+                await _connection.OpenAsync();
                 string interestsString = string.Join(",", u.interests);
                 string sqlQuery = "INSERT INTO user (name, lastname, phone, email, password, role, birthdate, interests, profile_description) VALUES (@Name, @LastName, @Phone, @Email, @Password, @Role, @Birthdate, @Interests, @Profile_Description)";
-                using (MySqlCommand command = new MySqlCommand(sqlQuery, this._connection))
+                using (MySqlCommand command = new MySqlCommand(sqlQuery, _connection))
                 {
-                    
+
                     command.Parameters.AddWithValue("@Name", u.name);
                     command.Parameters.AddWithValue("@LastName", u.lastname);
                     command.Parameters.AddWithValue("@Phone", u.phone);
