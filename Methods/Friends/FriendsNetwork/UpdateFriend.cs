@@ -33,7 +33,7 @@ public class UpdateFriend
             await connection.OpenAsync();
             string query = @"
                     UPDATE friends_network
-                    SET status = 'BLOCKED'
+                    SET status = 'BLOCKER'
                     WHERE user_id=@UserId AND user_id1=@UserId1";
 
             using (var command = new MySqlCommand(query, connection))

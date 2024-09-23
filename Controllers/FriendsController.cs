@@ -1,5 +1,6 @@
 ﻿using Backend.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
 
 
 
@@ -97,7 +98,7 @@ public class FriendsController : ControllerBase
     public async Task<IActionResult> CreateFriendRequest(int sender_id, int receiver_id)
     {
         (string status, string status1) = await _fetchFriend.Status(sender_id, receiver_id);
-        if (status is null || status1 is null)
+        if (status is null && status1 is null)
         {
             var response = await _createFriend.SEND_REQUEST(sender_id, receiver_id);
             if(response) { 
@@ -112,20 +113,20 @@ public class FriendsController : ControllerBase
         
     }
 
-    [HttpPost("requests/accept/{sender_id}/{receiver_id}")]
-    public async Task<IActionResult> AcceptFriendRequest(int sender_id, int receiver_id)
+    [HttpPost("requests/accept/{receiver_id}/{sender_id}")]
+    public async Task<IActionResult> AcceptFriendRequest(int receiver_id, int sender_id)
     {
         (string status, string status1) = await _fetchFriend.Status(sender_id, receiver_id);
-        if ((status == "SENT" && status1 == "PENDING") || (status1 == "SENT" && status == "PENDING"))
+        if ( (status == "SENT" && status1 == "PENDING") )
         {
             var response = await _createFriend.ACCEPT(sender_id, receiver_id);
             if (response)
             {
-                return Ok("Friend request sent!");
+                return Ok("Friend request accepted!");
             }
             else
             {
-                return BadRequest("Friend Request Faield to sent. But is ok to procceed.");
+                return BadRequest("Friend Request Failed to accept. But is ok to procceed.");
             }
         }
         return BadRequest($"Non Existing relation (null,null) or existent forbidding acceptance ({status},{status1}) between users {sender_id} and {receiver_id} . Can't accept the Friend Request");
@@ -189,10 +190,7 @@ public class FriendsController : ControllerBase
         }
     }
 
-
-
-
-    [HttpGet("network/friends/{user_id}")]
+    [HttpGet("network/friends/{user_id}/{pageNumber}")]
     public async Task<IActionResult> FetchFriends(int user_id, int pageNumber)
     {
         var response = await _fetchFriend.FriendIDsList(user_id, pageNumber);
@@ -206,11 +204,10 @@ public class FriendsController : ControllerBase
         }
     }
 
-
-    [HttpGet("network/friends/extended{user_id}")]
+    [HttpGet("network/friends/extended/{user_id}/{pageNumber}")]
     public async Task<IActionResult> FetchFriendsExtended(int user_id, int pageNumber)
     {
-        var response = await _fetchFriend.FriendsList(user_id, pageNumber);
+        List<object> response = await _fetchFriend.FriendsList(user_id, pageNumber);
         if (response is null)
         {
             return NotFound($" User with id:{user_id} seems to have no friends...");

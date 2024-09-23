@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.ComponentModel.Design;
 using System.Data;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 
 /// <summary>
 /// NEEDS REFINEMENT. ALL THESE DO THE SAME THINGS WITH DIFFERENT QUERIES
@@ -116,20 +117,44 @@ public class GetFriends
         return friends;
     }
 
-    public async Task<List<User>> FriendsList(int user_id, int pageNumber)
+    // Add user picture
+    public async Task<List<object>> FriendsList(int user_id, int pageNumber)
     {
-        List<int> friendsIds = await FriendIDsList(user_id, pageNumber);
-        List<User> friends = new List<User>();
-        foreach(int id in friendsIds)
+        List<object> friends = new List<object>();
+        int offset = pageNumber * LIMIT;
+        using (var connection = new MySqlConnection(_connectionString))
         {
-            friends.Add(await _userService.GetUser(id));
+            await connection.OpenAsync();
+
+            string query = @"
+                    SELECT user_id1, user.name, user.lastname
+                    FROM friends_network
+                    JOIN user ON friends_network.user_id1 = user.id
+                    WHERE user_id = @Id AND status='FRIENDS'
+                    LIMIT @Limit
+                    OFFSET @Offset";
+
+            using (var command = new MySqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@Limit", LIMIT);
+                command.Parameters.AddWithValue("@Offset", offset);
+                command.Parameters.AddWithValue("@Id", user_id);
+
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        object toAdd = new
+                        {
+                            id = reader.GetInt32("user_id1"),
+                            name = reader.GetString("name"),
+                            lastname = reader.GetString("lastname")
+                        };
+                        friends.Add(toAdd);
+                    }
+                }
+            }
         }
-        if (friends.Count > 0) {
-            return friends;
-        }
-        else
-        {
-            return null;
-        }
+        return friends;
     }
 }
