@@ -243,7 +243,103 @@ public class GetArticle
     }
 
 
+    public async Task<List<Article>> GetArticlesByFriends(int user_id, int limit)
+    {
+        var articles = new Dictionary<int, Article>();
 
+        using (var connection = new MySqlConnection(_connectionString))
+        {
+            await connection.OpenAsync();
+
+            // Step 1: Query to fetch articles with author info (LIMIT applies only to articles)
+            string articleQuery = @"
+                    SELECT a.id AS ArticleId, a.title, a.description, a.multimedia, a.likes, a.topics, a.user_id, 
+                           u.name AS AuthorName, u.lastname AS AuthorLastName
+                    FROM article a
+                    JOIN user u ON a.user_id = u.id
+                    WHERE a.user_id IN (
+                        SELECT fn.user_id1 
+                        FROM friends_network fn 
+                        WHERE fn.user_id = @Id AND fn.status = 'FRIENDS')
+                    LIMIT @Limit;";
+
+            using (var articleCommand = new MySqlCommand(articleQuery, connection))
+            {
+                articleCommand.Parameters.AddWithValue("@Id", user_id);
+                articleCommand.Parameters.AddWithValue("@Limit", limit);
+
+                using (var articleReader = await articleCommand.ExecuteReaderAsync())
+                {
+                    // Fetch articles
+                    while (await articleReader.ReadAsync())
+                    {
+                        int articleId = articleReader.GetInt32("ArticleId");
+
+                        var article = new Article
+                        {
+                            Id = articleId,
+                            Title = articleReader.GetString("title"),
+                            Author = string.Concat(articleReader.GetString("AuthorName"), " ", articleReader.GetString("AuthorLastName")),
+                            AuthorId = articleReader.GetInt32("user_id"),
+                            Description = articleReader.GetString("description"),
+                            Multimedia = articleReader.GetString("multimedia"),
+                            Likes = articleReader.GetInt32("likes"),
+                            Topics = articleReader["topics"] != DBNull.Value
+                                ? articleReader.GetString("topics").Split(',').Select(topic => topic.Trim()).ToList()
+                                : new List<string>(),
+                            Comments = new List<Comment>() // Initialize empty comment list
+                        };
+
+                        articles.Add(articleId, article); // Add article to the dictionary
+                    }
+                }
+            }
+
+            // Step 2: Fetch comments for the articles (NO LIMIT here)
+            if (articles.Count > 0)
+            {
+                string commentQuery = @"
+                SELECT c.article_id AS ArticleId, c.comment AS CommentText, c.user_id AS CommentorId,
+                       commentor.name AS CommentorName, commentor.lastname AS CommentorLastName
+                FROM user_comments_on_article c
+                LEFT JOIN user commentor ON c.user_id = commentor.id
+                WHERE c.article_id IN (@ArticleIds)";
+
+                // Create a comma-separated list of article IDs
+                string articleIds = string.Join(",", articles.Keys);
+
+                using (var commentCommand = new MySqlCommand(commentQuery, connection))
+                {
+                    commentCommand.Parameters.AddWithValue("@ArticleIds", articleIds);
+
+                    using (var commentReader = await commentCommand.ExecuteReaderAsync())
+                    {
+                        // Fetch comments
+                        while (await commentReader.ReadAsync())
+                        {
+                            int articleId = commentReader.GetInt32("ArticleId");
+
+                            if (articles.ContainsKey(articleId))
+                            {
+                                var comment = new Comment
+                                {
+                                    ArticleId = articleId,
+                                    CommentorId = commentReader.GetInt32("CommentorId"),
+                                    CommentText = commentReader.GetString("CommentText"),
+                                    CommentorName = $"{commentReader.GetString("CommentorName")} {commentReader.GetString("CommentorLastName")}"
+                                };
+
+                                // Add the comment to the corresponding article's Comments list
+                                articles[articleId].Comments.Add(comment);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return articles.Values.ToList(); // Return the list of articles
+    }
     /// <summary>
     /// Returns articles that match the query [TITLE,DESCRIPTION]
     /// </summary>

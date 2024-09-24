@@ -51,6 +51,25 @@ namespace Backend.Methods.Users
             }
         }
 
+
+        public async Task<bool> Feedback(int id, string feedback)
+        {
+            using (var connection = new MySqlConnection(_connectionString))
+            {
+                await connection.OpenAsync();
+                string query = @"
+                INSERT INTO Feedback (feedback_text, issuer_id)
+                VALUES (@Feedback, @Issuer)";
+
+                using (var command = new MySqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@Feedback", feedback);
+                    command.Parameters.AddWithValue("@Issuer", id);
+                    int rowsAffected = await command.ExecuteNonQueryAsync();
+                    return rowsAffected > 0;
+                }
+            }
+        }
     }
 }
 

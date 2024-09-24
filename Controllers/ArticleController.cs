@@ -58,6 +58,13 @@ public class ArticlesController : ControllerBase
         return Ok(JsonConvert.SerializeObject(articles));
     }
 
+    [HttpGet("fetch/byFriends/{user_id}/{limit}")]
+    public async Task<IActionResult> GetArticlesByFriends(int user_id, int limit)
+    {
+        var articles = await _articleService.GetArticlesByFriends(user_id, limit);
+        return Ok(JsonConvert.SerializeObject(articles));
+    }
+
 
     [HttpPost("upload")]
     public async Task<IActionResult> CreateArticle([FromBody] Article article)
