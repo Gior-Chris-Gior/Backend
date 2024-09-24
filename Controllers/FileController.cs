@@ -1,4 +1,5 @@
 ﻿using Backend.Interfaces;
+using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 using MimeMapping;
 using System.IO;
@@ -15,12 +16,11 @@ namespace Backend.Controllers
         {
             _connectionString = appConfig.connectionString;
         }
-
-        [HttpPost("upload/photo/{type}")]
-        public async Task<IActionResult> PostPicture(string type, [FromForm] IFormFile file)
+        [HttpPost("upload/photo/profile")]
+        public async Task<IActionResult> PostPicture([FromForm] IFormFile file)
         {
-            if (type != "profile" && type != "generic")
-                return BadRequest(new { error = "Invalid picture type" });
+            //if (type != "profile" && type != "generic")
+            //    return BadRequest(new { error = "Invalid picture type" });
 
             var mimeType = MimeMapping.MimeUtility.GetMimeMapping(file.FileName);
             if (mimeType != "image/jpeg" && mimeType != "image/png")

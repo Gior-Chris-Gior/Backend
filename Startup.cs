@@ -23,7 +23,13 @@ namespace DatabaseCommunication
 			services.AddSingleton<IApplicationConfiguration, ApplicationConfiguration>();
 
 			services.AddControllers();
-		}
+            services.AddCors(options =>
+				{
+					options.AddPolicy("AllowAll", builder =>
+						builder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
+				}
+			);
+        }
 
 		public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
 		{
@@ -43,7 +49,8 @@ namespace DatabaseCommunication
 				endpoints.MapControllers();
 			});
 
-		}
+            app.UseCors("AllowAll");
+        }
 	}
 }
 
