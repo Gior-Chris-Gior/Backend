@@ -145,5 +145,11 @@ namespace Backend.Methods.Convo
             }
             return messages;
         }
+
+        //public async Task<List<int>> GetUsersWithMessages(int user_id)
+        //{
+        //    var messages = new List<int>();
+
+        //}
     }
 }
