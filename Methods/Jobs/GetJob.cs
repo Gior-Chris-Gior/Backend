@@ -82,11 +82,44 @@ public class GetJob
     }
 
 
-   /// <summary>
-   /// Fetch Job on id
-   /// </summary>
-   /// <param name="id"></param>
-   /// <returns></returns>
+    public async Task<List<object>> GetJobsByIssuer(int id)
+    {
+        List<object> jobs = new List<object>();
+        using (var connection = new MySqlConnection(_connectionString))
+        {
+            await connection.OpenAsync();
+            string articleQuery = @"
+        SELECT jp.id as Id, jp.description as Description
+        FROM job_post jp
+        WHERE jp.issuer_id = @Id";
+            using (var articleCommand = new MySqlCommand(articleQuery, connection))
+            {
+                articleCommand.Parameters.AddWithValue("@Id", id);
+
+                using (var reader = await articleCommand.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        object to_add = new
+                        {
+                            Id = reader.GetInt32("Id"),
+                            Title = reader.GetString("Description"),
+
+                        };
+                        jobs.Add(to_add);
+                    }
+                }
+            }
+        }
+        return jobs;
+    }
+
+
+    /// <summary>
+    /// Fetch Job on id
+    /// </summary>
+    /// <param name="id"></param>
+    /// <returns></returns>
     public async Task<Job> GetJobAsync(int id)
     {
         using (var connection = new MySqlConnection(_connectionString))

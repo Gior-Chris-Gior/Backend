@@ -42,6 +42,14 @@ public class ArticlesController : ControllerBase
         return Ok(JsonConvert.SerializeObject(article));
     }
 
+    [HttpGet("fetch/byAuthor/{id}")]
+    public async Task<IActionResult> GetArticlesbyAuthor(int id)
+    {
+        var response  = await _articleService.GetArticlesByAuthor(id);
+
+        return Ok(response);
+    }
+
 
     [HttpGet("fetch/random/{limit}")]
     public async Task<IActionResult> GetArticlesRandom(int limit)

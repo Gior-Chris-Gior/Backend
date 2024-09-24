@@ -19,8 +19,8 @@ namespace Backend.Methods.Convo
 
         public async Task<Message> GetLastMessage(int senderId, int receiverId)
         {
-            
-           
+
+
             _connection = new MySqlConnection(_connectionString);
             await _connection.OpenAsync();
             string sqlQuery = @"
@@ -131,10 +131,10 @@ namespace Backend.Methods.Convo
                         while (await reader.ReadAsync())
                         {
                             Message message = new Message();
-                            message.senderId = reader.GetInt32("sender_id");  
+                            message.senderId = reader.GetInt32("sender_id");
                             message.receiverId = reader.GetInt32("receiver_id");
                             message.content = reader.GetString("content");
-                            message.date = reader.GetString("date");  
+                            message.date = reader.GetString("date");
                             message.id = reader.GetInt32("id");
                             message.SenderName = reader.GetString("sender_name") + reader.GetString("sender_lastname");
                             message.ReceiverName = reader.GetString("receiver_name") + reader.GetString("receiver_lastname");
@@ -146,10 +146,5 @@ namespace Backend.Methods.Convo
             return messages;
         }
 
-        //public async Task<List<int>> GetUsersWithMessages(int user_id)
-        //{
-        //    var messages = new List<int>();
-
-        //}
     }
 }
