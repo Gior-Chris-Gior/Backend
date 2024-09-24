@@ -5,6 +5,7 @@ using Google.Protobuf;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using System.Text.Json.Nodes;
+using static Backend.Methods.Convo.GetMessage;
 namespace Backend.Controllers
 {
 
@@ -93,6 +94,17 @@ namespace Backend.Controllers
             return NotFound($"Message with id:{id} wasn't found or deletion failed");
         }
 
-		
+		[HttpGet("info/{id}")]
+        public async Task<IActionResult> GetInfo(int id)
+        {
+            List<ConvoInfo> response = new List<ConvoInfo>();
+            response = await _convoService.GetUsersWithLastMessages(id);
+            if (response is not null)
+            {
+                return Ok(response);
+            }
+            return BadRequest("[INTERNAL ERROR]");
+        }
+
     }
 }
