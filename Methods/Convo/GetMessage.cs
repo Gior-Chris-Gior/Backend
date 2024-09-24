@@ -146,10 +146,40 @@ namespace Backend.Methods.Convo
             return messages;
         }
 
-        //public async Task<List<int>> GetUsersWithMessages(int user_id)
-        //{
-        //    var messages = new List<int>();
+        public async Task<List<ConvoInfo>> GetUsersWithLastMessages(int userId)
+        {
+            var lastMessages = new List<ConvoInfo>();
+            _connection = new MySqlConnection(_connectionString);
+            await _connection.OpenAsync();
 
-        //}
+            string sqlQuery = @"
+                        
+
+                                ";
+
+            using (MySqlCommand command = new MySqlCommand(sqlQuery, _connection))
+            {
+                command.Parameters.AddWithValue("@userId", userId);
+                using (MySqlDataReader reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        var lastMessageInfo = new ConvoInfo
+                        {
+                            OtherUserId = reader.GetInt32("other_user_id"),
+                            LastMessage = reader.GetString("last_message"),
+                            SenderName = reader.GetString("sender_name") + " " + reader.GetString("sender_lastname"),
+                            ReceiverName = reader.GetString("receiver_name") + " " + reader.GetString("receiver_lastname"),
+                            LastSenderId = reader.GetInt32("last_sender_id")
+                        };
+                        lastMessages.Add(lastMessageInfo);
+                    }
+                }
+            }
+
+            return lastMessages;
+        }
+
+        
     }
 }
