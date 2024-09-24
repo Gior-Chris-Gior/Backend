@@ -57,6 +57,7 @@ namespace Backend.Methods.Users
                                     ? reader.GetString("interests").Split(',').Select(interests => interests.Trim()).ToList()
                                     : new List<string>();
                                 user.profile_description = reader.GetString(9);
+                                user.profile_picture = reader.GetString(10);
                                 return user;
                             }
                         }
