@@ -2,11 +2,12 @@
 {
     public class ConvoInfo
     {
+        public int Id { get; set; }
         public int OtherUserId { get; set; }
         public string LastMessage { get; set; }
-        public string SenderName { get; set; }
-        public string ReceiverName { get; set; }
-        public int LastSenderId { get; set; }
-        public string OtherProfPic { get; set; }
+        public string OtherUserFullName { get; set; }
+        public string OtherUserProfilePicture { get; set; }
+        public bool SentByCaller { get; set; }
+        public string Date { get; set; }
     }
 }

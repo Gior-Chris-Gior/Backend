@@ -56,9 +56,10 @@ namespace Backend.Controllers
                 return BadRequest("Page number can't be < 0");
             }
             List<Message> messages = [];
-			messages = await _convoService.GetConversation(member1, member2, pageNumber);
+            int pages = 0;
+			(messages, pages) = await _convoService.GetConversation(member1, member2, pageNumber);
 
-			return Ok(messages);
+			return Ok(new { pages = pages, messages = messages });
 		}
 		/// <summary>
 		/// REQUIRES EXISTING MEMBERS ID
