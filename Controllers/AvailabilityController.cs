@@ -35,6 +35,18 @@ namespace Backend.Controllers
             return Ok(response);
         }
 
+        [HttpPost("feedback/upload")]
+        public async Task<IActionResult> CreateFeedback(int issuer_id, string feedback)
+        {
+            if (feedback == null)
+            {
+                return BadRequest("Empty Parameter");
+            }
+
+            bool response = await _service.Feedback(issuer_id, feedback);
+            return Ok(response);
+        }
+
     }
         
 }

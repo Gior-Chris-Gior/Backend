@@ -42,11 +42,26 @@ public class ArticlesController : ControllerBase
         return Ok(JsonConvert.SerializeObject(article));
     }
 
+    [HttpGet("fetch/byAuthor/{id}")]
+    public async Task<IActionResult> GetArticlesbyAuthor(int id)
+    {
+        var response  = await _articleService.GetArticlesByAuthor(id);
+
+        return Ok(response);
+    }
+
 
     [HttpGet("fetch/random/{limit}")]
     public async Task<IActionResult> GetArticlesRandom(int limit)
     {
         var articles = await _articleService.GetRandomArticlesAsync(limit);
+        return Ok(JsonConvert.SerializeObject(articles));
+    }
+
+    [HttpGet("fetch/byFriends/{user_id}/{limit}")]
+    public async Task<IActionResult> GetArticlesByFriends(int user_id, int limit)
+    {
+        var articles = await _articleService.GetArticlesByFriends(user_id, limit);
         return Ok(JsonConvert.SerializeObject(articles));
     }
 

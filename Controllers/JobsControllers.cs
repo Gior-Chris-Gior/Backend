@@ -26,6 +26,14 @@ public class JobsController : ControllerBase
         _deleteJobService = new DeleteJob(_connectionString);
     }
 
+    [HttpGet("fetch/byIssuer/{id}")]
+    public async Task<IActionResult> GetJobsbyIssuer(int id)
+    {
+        var response = await _fetchJobService.GetJobsByIssuer(id);
+
+        return Ok(response);
+    }
+
     [HttpGet("fetch/{id}")]
     public async Task<IActionResult> GetJobById(int id)
     {
