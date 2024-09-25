@@ -16,6 +16,7 @@ namespace Backend.Controllers
         private readonly UserSignUp _signupService;
         private readonly getUser _getUserService;
         private readonly UserLogin _userLoginService;
+        private readonly UserSearch _userSearchService;
         private string encoderSecret;
 
         public UsersController(IApplicationConfiguration appConfig)
@@ -26,7 +27,7 @@ namespace Backend.Controllers
             _signupService = new UserSignUp(connectionString);
             _getUserService = new getUser(connectionString);
             _userLoginService = new UserLogin(connectionString, this.encoderSecret);
-
+            _userSearchService = new UserSearch(connectionString);
         }
 
         [HttpPost("SignUp")]
@@ -56,10 +57,6 @@ namespace Backend.Controllers
             {
                 return BadRequest("sign up failed");
             }
-
-
-
-
         }
 
         [HttpPost("login")]
@@ -110,6 +107,20 @@ namespace Backend.Controllers
             {
                 return BadRequest("user not found");
             }
+        }
+
+        [HttpGet("search/{searchTerm}")]
+        public async Task<IActionResult> SearchUser(string? searchTerm)
+        {
+            List<object> results = new List<object>();
+            results = await _userSearchService.Search(searchTerm);
+            return Ok(new { results = results });
+        }
+
+        [HttpGet("search")]
+        public IActionResult EmptyTermPlaceholder()
+        {
+            return Ok(new { results = new List<object>() });
         }
     }
 }
