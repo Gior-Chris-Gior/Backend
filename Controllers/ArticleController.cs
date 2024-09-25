@@ -35,7 +35,7 @@ public class ArticlesController : ControllerBase
         var article = await _articleService.GetArticleByIdAsync(id);
         if (article == null)
         {
-            return NotFound($"no article that matches this id={id} was found");
+            return NotFound(new { error = $"no article that matches this id={id} was found" });
         }
         Console.WriteLine(article);
 
@@ -80,10 +80,10 @@ public class ArticlesController : ControllerBase
         if (result)
         {
 
-            return Ok("Created successfully");
+            return Ok(new { message = "Created successfully" });
         }
 
-        return BadRequest("Error creating article");
+        return BadRequest(new { error = "Error creating article" });
     }
 
     [HttpDelete("delete/{article_id}")]
@@ -92,9 +92,9 @@ public class ArticlesController : ControllerBase
         bool result = await _deleteArticleService.ExecuteAsync(article_id);
         if (result)
         {
-            return Ok("Deleted successfuly");
+            return Ok(new { message = "Deleted successfuly" });
         }
-        return NotFound("Article wasn't found or deletion failed");
+        return NotFound(new { error = "Article wasn't found or deletion failed" });
     }
 
     //[HttpDelete("delete/{author_id}/{title}")]
@@ -118,9 +118,9 @@ public class ArticlesController : ControllerBase
         bool result = await _updateArticleService.ExecuteAsync(article);
         if (result)
         {
-            return Ok("article updated successfully!");
+            return Ok(new { message = "article updated successfully!" });
         }
-        return BadRequest("Error updating article");
+        return BadRequest(new { error = "Error updating article" });
     }
 
 
@@ -130,13 +130,13 @@ public class ArticlesController : ControllerBase
     {
         if (string.IsNullOrWhiteSpace(searchText))
         {
-            return BadRequest("Search query cannot be empty.");
+            return BadRequest(new { error = "Search query cannot be empty." });
         }
 
         var articles = await _articleService.SearchArticlesByContentAsync(searchText);
         if (articles is null)
         {
-            return NotFound("No articles for this querry were found");
+            return NotFound(new { error = "No articles for this querry were found" });
         }
         return Ok(articles);
     }
@@ -146,13 +146,13 @@ public class ArticlesController : ControllerBase
     {
         if (string.IsNullOrWhiteSpace(author))
         {
-            return BadRequest("Search query cannot be empty.");
+            return BadRequest(new { error = "Search query cannot be empty." });
         }
 
         var articles = await _articleService.SearchArticlesByAuthorAsync(author);
         if (articles is null)
         {
-            return NotFound("No articles for this querry were found");
+            return NotFound(new { error = "No articles for this querry were found" });
         }
         return Ok(JsonConvert.SerializeObject(articles));
     }
@@ -162,13 +162,13 @@ public class ArticlesController : ControllerBase
     {
         if (string.IsNullOrWhiteSpace(title))
         {
-            return BadRequest("Search query cannot be empty.");
+            return BadRequest(new { error = "Search query cannot be empty." });
         }
 
         var articles = await _articleService.SearchArticlesByTitleAsync(title);
         if (articles is null)
         {
-            return NotFound("No articles for this querry were found");
+            return NotFound(new { error = "No articles for this querry were found" });
         }
         return Ok(JsonConvert.SerializeObject(articles));
     }
@@ -182,15 +182,15 @@ public class ArticlesController : ControllerBase
         var response = await _like.Add(user_id,article_id);
         if (response == 1)
         {
-            return Ok($"User {user_id} liked article:{article_id} successfully!");
+            return Ok(new { message = $"User {user_id} liked article:{article_id} successfully!" });
         }
         else if (response == 0)
         {
-            return Ok($"User {user_id} already liked article:{article_id}...");
+            return Ok(new { message = $"User {user_id} already liked article:{article_id}..." });
         }
         else
         {
-            return BadRequest($"Error when User:{user_id} tries to like article:{article_id}");
+            return BadRequest(new { error = $"Error when User:{user_id} tries to like article:{article_id}" });
         }
     
     }
@@ -203,15 +203,15 @@ public class ArticlesController : ControllerBase
         var response = await _like.Remove(user_id, article_id);
         if (response == 1)
         {
-            return Ok($"User {user_id} removed like from article:{article_id} successfully!");
+            return Ok(new { message = $"User {user_id} removed like from article:{article_id} successfully!" });
         }
         else if (response == 0)
         {
-            return Ok($"User {user_id} hasn't liked article:{article_id} to begin with!");
+            return Ok(new { message = $"User {user_id} hasn't liked article:{article_id} to begin with!" });
         }
         else
         {
-            return BadRequest($"Error when User:{user_id} tries to remove like from article:{article_id}");
+            return BadRequest(new { error = $"Error when User:{user_id} tries to remove like from article:{article_id}" });
         }
 
     }
@@ -223,11 +223,11 @@ public class ArticlesController : ControllerBase
         bool? response = await _like.UpdateArticle(article_id);
         if (response == true)
         {
-            return Ok($"Article:{article_id} like count updated");
+            return Ok(new { message = $"Article:{article_id} like count updated" });
         }
         else
         {
-            return BadRequest($"[INTERNAL ERROR] Can't update article:{article_id} like count");
+            return BadRequest(new { message = $"[INTERNAL ERROR] Can't update article:{article_id} like count" });
         }
 
     }

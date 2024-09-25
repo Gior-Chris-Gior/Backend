@@ -32,7 +32,7 @@ public class GetComments
     /// <returns></returns>
     public async Task<List<Comment>> GetCommentsAsync(int articleId, int pageNumber)
     {
-        if (pageNumber <= 0)
+        if (pageNumber < 0)
         {
             return new List<Comment>();
         }
@@ -45,9 +45,11 @@ public class GetComments
 
             // Query to fetch articles with author info and their comments
             string query = @"
-            SELECT c.id as Id, c.user_id AS CommentorId, c.comment AS Comment, c.created_at AS Created_At
+            SELECT c.id as Id, c.user_id AS CommentorId, c.comment AS Comment, c.created_at AS Created_At, u.name, u.lastname
             FROM user_comments_on_article c
+            JOIN user u ON u.id = c.user_id
             WHERE article_id = @ArticleId
+            ORDER BY id DESC
             LIMIT @Limit
             OFFSET @Offset";
 
@@ -68,7 +70,8 @@ public class GetComments
                             Id = reader.GetInt32("Id"),
                             CommentorId = reader.GetInt32("CommentorId"),
                             CommentText = reader.GetString("Comment"),
-                            created_at = reader.GetString("Created_At")
+                            created_at = reader.GetString("Created_At"),
+                            CommentorName = reader.GetString("name") +  " " + reader.GetString("lastname")
                         };
                         comments.Add(comment);
 

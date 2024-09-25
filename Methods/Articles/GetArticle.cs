@@ -253,7 +253,7 @@ public class GetArticle
 
             // Step 1: Query to fetch articles with author info (LIMIT applies only to articles)
             string articleQuery = @"
-                    SELECT a.id AS ArticleId, a.title, a.description, a.multimedia, a.likes, a.topics, a.user_id, 
+                    SELECT a.id AS ArticleId, a.title, a.description, a.multimedia, a.likes, a.topics, a.user_id, a.created_at,
                            u.name AS AuthorName, u.lastname AS AuthorLastName
                     FROM article a
                     JOIN user u ON a.user_id = u.id
@@ -284,6 +284,7 @@ public class GetArticle
                             Description = articleReader.GetString("description"),
                             Multimedia = articleReader.GetString("multimedia"),
                             Likes = articleReader.GetInt32("likes"),
+                            Created_at = articleReader.GetString("created_at"),
                             Topics = articleReader["topics"] != DBNull.Value
                                 ? articleReader.GetString("topics").Split(',').Select(topic => topic.Trim()).ToList()
                                 : new List<string>(),

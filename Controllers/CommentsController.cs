@@ -30,7 +30,7 @@ public class CommentsController : ControllerBase
         var response = await _getCommentService.GetCommentAsync(commentId);
         if (response is null)
         {
-            return NotFound($"Comment with id:{commentId} doesn't exist...");
+            return NotFound(new { error = $"Comment with id:{commentId} doesn't exist..." });
         }
         else
         {
@@ -52,9 +52,9 @@ public class CommentsController : ControllerBase
         bool result = await _createCommentService.ExecuteAsync(comment);
         if (result)
         {
-            return Ok("Comment created successfully!");
+            return Ok(new { message = "Comment created successfully!" });
         }
-        return BadRequest("Error creating comment");
+        return BadRequest(new { error = "Error creating comment" });
     }
 
     [HttpPut("update")]
@@ -63,9 +63,9 @@ public class CommentsController : ControllerBase
         bool result = await _updateCommentService.ExecuteAsync(comment);
         if (result)
         {
-            return Ok("Comment updated successfully!");
+            return Ok(new { message = "Comment updated successfully!" });
         }
-        return NotFound("Comment not found");
+        return NotFound(new { error = "Comment not found" });
     }
 
     [HttpDelete("delete/{id}")]
@@ -74,8 +74,8 @@ public class CommentsController : ControllerBase
         bool result = await _deleteCommentService.ExecuteAsync(id);
         if (result)
         {
-            return Ok("Comment deleted successfully!");
+            return Ok(new { message = "Comment deleted successfully!" });
         }
-        return NotFound("No comment with such Id found...");
+        return NotFound(new { error = "No comment with such Id found..." });
     }
 }

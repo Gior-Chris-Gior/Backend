@@ -29,7 +29,7 @@ namespace Backend.Controllers
         {
             if (email == null)
             {
-                return BadRequest("Empty Parameter");
+                return BadRequest(new { error = "Empty Parameter" });
             }
             bool response = await _service.Email(email);
             return Ok(response);
@@ -40,7 +40,7 @@ namespace Backend.Controllers
         {
             if (feedback == null)
             {
-                return BadRequest("Empty Parameter");
+                return BadRequest(new { error = "Empty Parameter" }); 
             }
 
             bool response = await _service.Feedback(issuer_id, feedback);
