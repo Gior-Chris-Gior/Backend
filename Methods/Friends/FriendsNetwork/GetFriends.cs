@@ -159,4 +159,35 @@ public class GetFriends
         }
         return friends;
     }
+
+    // user_id is the user that goes on the profile showcase page
+    public async Task<string> GetStatus(int user_id, int user_id1)
+    {
+        string result = "unknown";
+
+        using (var connection = new MySqlConnection(_connectionString))
+        {
+            await connection.OpenAsync();
+
+            string query = @"
+                        SELECT status
+                        FROM friends_network
+                        WHERE user_id = @UserId AND user_id1 = @UserId1";
+
+            using (var command = new MySqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@UserId", user_id);
+                command.Parameters.AddWithValue("@UserId1", user_id1);
+
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        result = reader.GetString("status");
+                    }
+                }
+            }
+        }
+        return result;
+    }
 }

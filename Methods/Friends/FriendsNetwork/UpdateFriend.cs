@@ -59,4 +59,38 @@ public class UpdateFriend
         }
         return blocked_oneside && blocked_twoside;
     }
+
+    public async Task<bool> UNBLOCK(int user_id, int user_id1)
+    {
+        bool unblocked_oneside = false;
+        bool unblocked_secondside = false;
+        using (var connection = new MySqlConnection(_connectionString))
+        {
+            await connection.OpenAsync();
+            string query = @"
+                    DELETE FROM friends_network
+                    WHERE user_id = @UserId AND user_id1 = @UserId1";
+
+            using (var command = new MySqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@UserId", user_id);
+                command.Parameters.AddWithValue("@UserId1", user_id1);
+                int rowsAffected = await command.ExecuteNonQueryAsync();
+                unblocked_oneside = rowsAffected > 0;
+            }
+
+            query = @"
+                    DELETE FROM friends_network
+                    WHERE user_id = @UserId1 AND user_id1 = @UserId";
+
+            using (var command = new MySqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@UserId", user_id);
+                command.Parameters.AddWithValue("@UserId1", user_id1);
+                int rowsAffected = await command.ExecuteNonQueryAsync();
+                unblocked_secondside = rowsAffected > 0;
+            }
+        }
+        return unblocked_oneside && unblocked_secondside;
+    }
 }
