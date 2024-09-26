@@ -190,6 +190,26 @@ public class FriendsController : ControllerBase
         }
     }
 
+    [HttpPost("network/unblock/{sender_id}/{receiver_id}")]
+    public async Task<IActionResult> UnblockUser(int sender_id, int receiver_id)
+    {
+        (string status, string status1) = await _fetchFriend.Status(sender_id, receiver_id);
+        if (status == "BLOCKER" && status1 == "BLOCKED")
+        {
+            var response = await _updateFriend.UNBLOCK(sender_id, receiver_id);
+            if (response)
+            {
+                return Ok(new { message = $"Unblocked user with ID {receiver_id} successfully." });
+            }
+            return BadRequest(new { error = "Generic error." });
+        }
+        else if (status == "FRIENDS" && status1 == "FRIENDS")
+        {
+            return BadRequest(new { error = "Can't unblock a friend." });
+        }
+        return BadRequest(new { error = "The other user must unblock you." });
+    }
+
     [HttpGet("network/friends/{user_id}/{pageNumber}")]
     public async Task<IActionResult> FetchFriends(int user_id, int pageNumber)
     {
@@ -218,5 +238,11 @@ public class FriendsController : ControllerBase
         }
     }
 
+    [HttpGet("network/friends/status/{user_id}/{user_id1}")]
+    public async Task<IActionResult> GetFriendStatus(int user_id, int user_id1)
+    {
+        string response = await _fetchFriend.GetStatus(user_id, user_id1);
+        return Ok(new { status = response });
+    }
 
 }
