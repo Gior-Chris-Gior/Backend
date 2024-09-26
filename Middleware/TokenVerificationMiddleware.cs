@@ -1,5 +1,6 @@
 ﻿using Backend.Configuration;
 using Backend.Interfaces;
+using Backend.Methods.Users;
 using JWT;
 using JWT.Algorithms;
 using JWT.Exceptions;
@@ -15,10 +16,13 @@ namespace Backend.Middleware
 		private readonly RequestDelegate _next;
 		private readonly string _encoderSecret;
 
+		private readonly getUser _userService;
+
 		public TokenVerificationMiddleware(RequestDelegate next, IApplicationConfiguration appConfig)
 		{
 			_next = next;
 			_encoderSecret = appConfig.encoderSecret;
+			_userService = new getUser(appConfig.connectionString);
 		}
 
 		public async Task InvokeAsync(HttpContext context)
@@ -108,6 +112,21 @@ namespace Backend.Middleware
                 if (context.Request.Path.StartsWithSegments("/ping/admin"))
                 {
 					//modify to allow only moderators pls @GIOURGOUL_MIKRH_FWKIA
+                    await _next(context);
+                    return;
+                }
+
+				if (context.Request.Path.StartsWithSegments("/api/moderator"))
+                {
+					//modify to allow only moderators pls @GIOURGOUL_MIKRH_FWKIA
+					int role = await _userService.GetRole(tokenId);
+					if (role != 1)
+					{
+                        context.Response.StatusCode = 401;
+                        await context.Response.WriteAsync("This user has no access to moderators endpoints");
+                        return;
+                    }
+
                     await _next(context);
                     return;
                 }

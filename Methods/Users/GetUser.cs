@@ -82,7 +82,34 @@ namespace Backend.Methods.Users
 
         }
 
+        public async Task<int> GetRole(long userId)
+        {
+            int role = 0;
+            using (var connection = new MySqlConnection(_connectionString))
+            {
+                await connection.OpenAsync();
+                string sqlQuery = $"SELECT role FROM user Where id=@Id";
 
+                // Create and configure the MySqlCommand object
+                using (var command = new MySqlCommand(sqlQuery, connection))
+                {
+                    command.Parameters.AddWithValue("Id", userId);
+                    // Execute the command and obtain a data reader
+                    using (var reader = await command.ExecuteReaderAsync())
+                    {
+                        // Check if the reader has rows
+                        if (reader.HasRows)
+                        {
+                            while (await reader.ReadAsync())
+                            {
+                                role = reader.GetInt32("role");
+                            }
+                        }
+                    }
+                }
+            }
+            return role;
+        }
         public async Task<List<User>> GetAllUsersAsync(int pageNumber)
         {
             var users = new List<User>();
