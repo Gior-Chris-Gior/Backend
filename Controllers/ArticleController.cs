@@ -216,6 +216,12 @@ public class ArticlesController : ControllerBase
 
     }
 
+    [HttpGet("like/check/{user_id}/{article_id}")]
+    public async Task<IActionResult> CheckLikeArticle(int user_id, int article_id)
+    {
+        return Ok(await _like.Check(user_id, article_id));
+    }
+
 
     [HttpPut("like/update/{article_id}")]
     public async Task<IActionResult> UpdateArticleLikeCount(int article_id)
@@ -231,6 +237,8 @@ public class ArticlesController : ControllerBase
         }
 
     }
+
+
 
 
 

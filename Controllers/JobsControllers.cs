@@ -49,7 +49,7 @@ public class JobsController : ControllerBase
     [HttpGet("fetch/batch/{pageNumber}")]
     public async Task<IActionResult> GetJobBatch(int pageNumber)
     {
-        List<Job> response = await _fetchJobService.GetJobsAsync(pageNumber);
+        var response = await _fetchJobService.GetJobsAsync(pageNumber);
         return Ok(response);
     }
 
@@ -97,10 +97,10 @@ public class JobsController : ControllerBase
         if (result)
         {
 
-            return Ok("Created successfully");
+            return Ok(new { message = "Created successfully" }) ;
         }
 
-        return BadRequest("Error creating article");
+        return BadRequest(new { error = "Error creating article" });
     }
 
     [HttpDelete("delete/{job_id}")]

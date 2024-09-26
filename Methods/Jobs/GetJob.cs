@@ -27,27 +27,27 @@ public class GetJob
     /// </summary>
     /// <param name="pageNumber"></param>
     /// <returns></returns>
-    public async Task<List<Job>> GetJobsAsync(int pageNumber=0)
+    public async Task<List<object>> GetJobsAsync(int pageNumber = 0)
     {
         if (pageNumber < 0)
         {
-            return new List<Job>();
+            return new List<object>();
         }
 
         int offset = pageNumber * LIMIT;
-        var jobs = new List<Job>();
+        var jobsList = new List<object>(); // List to store only the required fields
 
         using (var connection = new MySqlConnection(_connectionString))
         {
             await connection.OpenAsync();
 
-            // Query to fetch articles with author info and their comments
+            // Query to fetch jobs with author info
             string query = @"
-            SELECT j.id as JId, j.position, user.name, user.lastname, j.description, j.multimedia, j.apply_count, j.topics, j.issuer_id, j.created_at
-            FROM job_post j
-            JOIN user on j.issuer_id = user.id
-            LIMIT @Limit
-            OFFSET @Offset";
+                SELECT j.id, j.position, user.name, user.lastname, j.topics, j.created_at, j.multimedia
+                FROM job_post j
+                JOIN user ON j.issuer_id = user.id
+                LIMIT @Limit
+                OFFSET @Offset";
 
             using (var command = new MySqlCommand(query, connection))
             {
@@ -58,28 +58,28 @@ public class GetJob
                 {
                     while (await reader.ReadAsync())
                     {
-
-                        var job = new Job
+                        // Create an anonymous object with the required fields
+                        var jobInfo = new
                         {
-                            Id = reader.GetInt32("JId"),
-                            Position = reader.GetString("position"),
-                            IssuerId = reader.GetInt32("issuer_id"),
-                            Issuer = string.Concat(reader.GetString("name"), " ", reader.GetString("lastname")),
-                            Description = reader.GetString("description"),
-                            Multimedia = reader.GetString("multimedia"),
+                            Id= reader.GetInt32("id"),
+                            Issuer = $"{reader.GetString("name")} {reader.GetString("lastname")}", // Issuer (name + lastname)
+                            Position = reader.GetString("position"), // Position
+                            CreatedAt = reader.GetString("created_at"), // Created at
                             Topics = reader["topics"] != DBNull.Value
-                                ? reader.GetString("topics").Split(',').Select(topic => topic.Trim()).ToList()
+                                ? reader.GetString("topics").Split(',').Select(topic => topic.Trim()).ToList() // Topics as a list
                                 : new List<string>(),
-                            ApplyCount = reader.GetInt32("apply_count"),
-                            Created_at = reader.GetString("created_at")
+                            Multimedia = reader.GetString("multimedia")
                         };
-                        jobs.Add(job);
+
+                        jobsList.Add(jobInfo); // Add the anonymous object to the list
                     }
                 }
             }
         }
-        return jobs;
+
+        return jobsList;
     }
+
 
 
     public async Task<List<object>> GetJobsByIssuer(int id)

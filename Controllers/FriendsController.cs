@@ -208,14 +208,9 @@ public class FriendsController : ControllerBase
     public async Task<IActionResult> FetchFriendsExtended(int user_id, int pageNumber)
     {
         List<object> response = await _fetchFriend.FriendsList(user_id, pageNumber);
-        if (response is null)
-        {
-            return NotFound($" User with id:{user_id} seems to have no friends...");
-        }
-        else
-        {
-            return Ok(response);
-        }
+        
+        return Ok(response);
+        
     }
 
 

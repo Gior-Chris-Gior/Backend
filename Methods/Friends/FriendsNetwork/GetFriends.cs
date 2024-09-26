@@ -127,7 +127,7 @@ public class GetFriends
             await connection.OpenAsync();
 
             string query = @"
-                    SELECT user_id1, user.name, user.lastname
+                    SELECT user_id1, user.name, user.lastname, user.profile_description, user.profile_picture
                     FROM friends_network
                     JOIN user ON friends_network.user_id1 = user.id
                     WHERE user_id = @Id AND status='FRIENDS'
@@ -147,8 +147,10 @@ public class GetFriends
                         object toAdd = new
                         {
                             id = reader.GetInt32("user_id1"),
-                            name = reader.GetString("name"),
-                            lastname = reader.GetString("lastname")
+                            username = reader.GetString("name") + reader.GetString("lastname"),
+                            picture = reader.GetString("profile_picture"),
+                            description = reader.GetString("profile_description")
+
                         };
                         friends.Add(toAdd);
                     }

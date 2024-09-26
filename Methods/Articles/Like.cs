@@ -81,6 +81,35 @@
                 }
             }
         }
+        public async Task<bool> Check(int user_id, int article_id)
+        {
+            bool hasLiked = false;
+
+            using (var connection = new MySqlConnection(_connectionString))
+            {
+                await connection.OpenAsync();
+
+                // Query to check if the user has already liked the article
+                string query = @"
+                SELECT * FROM user_likes_article WHERE user_id=@UserId AND article_id=@ArticleId";
+
+                using (var command = new MySqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@UserId", user_id);
+                    command.Parameters.AddWithValue("@ArticleId", article_id);
+
+                    using (var reader = await command.ExecuteReaderAsync())
+                    {
+                        if (reader.HasRows)
+                        {
+                            hasLiked = true; // If there are rows, the user has liked the article
+                        }
+                    }
+                }
+            }
+
+            return hasLiked;
+        }
 
         /// <summary>
         /// 1 if deletion succeed, 0 if is not liked, -1 if error in removing like
@@ -145,7 +174,7 @@
                 }
             }
         }
-
+        
         /// <summary>
         /// Updates article for the new likes it has acquired
         /// </summary>
