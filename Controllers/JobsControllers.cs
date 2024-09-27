@@ -201,7 +201,19 @@ public class JobsController : ControllerBase
 
     }
 
+    [HttpGet("view/who/applied/to/your/job/{user_id}/{job_id}")]
+    public async Task<IActionResult> CheckApplyCount(int user_id, int job_id)
+    {
+        if (await _fetchJobService.CheckOwnership(user_id, job_id))
+        {
+            return Ok(await _fetchJobService.SeeWhoApplied(job_id));
+        }
+        else
+        {
+            return BadRequest(new { error = $"Job doesn't belong to issuer with id :{user_id} to freely view appliers" });
 
+        }
+    }
     //[HttpGet("search/content/{searchText}")]
     //public async Task<IActionResult> SearchJobsByContent(string searchText)
     //{
