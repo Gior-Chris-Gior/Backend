@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Backend.Methods.Comments;
+using Backend.Methods.Notifications;
 
 [Route("api/articles/comments")]
 [ApiController]
@@ -14,6 +15,7 @@ public class CommentsController : ControllerBase
     private readonly UpdateComment _updateCommentService;
     private readonly DeleteComment _deleteCommentService;
     private readonly GetComments _getCommentService;
+    private readonly NotisLogService _notisLogService;
 
     public CommentsController(IApplicationConfiguration appConfig)
     {
@@ -22,6 +24,7 @@ public class CommentsController : ControllerBase
         _createCommentService = new CreateComment(_connectionString);
         _updateCommentService = new UpdateComment(_connectionString);
         _deleteCommentService = new DeleteComment(_connectionString);
+        _notisLogService = new NotisLogService(_connectionString);
     }
 
     [HttpGet("fetch/{commentId}")]
@@ -52,6 +55,7 @@ public class CommentsController : ControllerBase
         bool result = await _createCommentService.ExecuteAsync(comment);
         if (result)
         {
+            bool? response = await _notisLogService.ArticleNotification(comment.CommentorId, comment.ArticleId, "comment");
             return Ok(new { message = "Comment created successfully!" });
         }
         return BadRequest(new { error = "Error creating comment" });

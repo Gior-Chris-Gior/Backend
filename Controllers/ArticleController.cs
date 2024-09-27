@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.Reflection.PortableExecutable;
 using Backend.Methods.Articles;
 using Backend.Methods.Comments;
+using Backend.Methods.Notifications;
 
 [Route("api/articles")]
 [ApiController]
@@ -18,6 +19,7 @@ public class ArticlesController : ControllerBase
     private readonly UpdateArticle _updateArticleService;
     private readonly DeleteArticle _deleteArticleService;
     private readonly Like _like;
+    private readonly NotisLogService _notificationsLogger;
 
     public ArticlesController(IApplicationConfiguration appConfig)
     {
@@ -27,6 +29,7 @@ public class ArticlesController : ControllerBase
         _updateArticleService = new UpdateArticle(_connectionString);
         _deleteArticleService = new DeleteArticle(_connectionString);
         _like = new Like(_connectionString);
+        _notificationsLogger = new NotisLogService(_connectionString);
     }
 
     [HttpGet("fetch/{id}")]
@@ -190,6 +193,7 @@ public class ArticlesController : ControllerBase
         var response = await _like.Add(user_id,article_id);
         if (response == 1)
         {
+            bool? notResponse = await _notificationsLogger.ArticleNotification(user_id, article_id, "like");
             return Ok(new { message = $"User {user_id} liked article:{article_id} successfully!" });
         }
         else if (response == 0)
@@ -211,6 +215,7 @@ public class ArticlesController : ControllerBase
         var response = await _like.Remove(user_id, article_id);
         if (response == 1)
         {
+            bool? notResponse = await _notificationsLogger.ArticleNotification(user_id, article_id, "dislike");
             return Ok(new { message = $"User {user_id} removed like from article:{article_id} successfully!" });
         }
         else if (response == 0)

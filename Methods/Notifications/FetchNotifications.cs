@@ -29,9 +29,10 @@
             {
                 await connection.OpenAsync();
                 string query = @"
-                SELECT notifications.id, notifications.content, notifications.date, user.profile_picture
+                SELECT notifications.id, notifications.content, notifications.date, u1.profile_picture
                 FROM notifications
-                JOIN user ON user.id = notifications.user_id
+                JOIN user AS u ON u.id = notifications.user_id
+                JOIN user AS u1 ON u1.id = notifications.source_id
                 WHERE user_id = @UserId
                 ORDER by notifications.date DESC
                 LIMIT @Limit

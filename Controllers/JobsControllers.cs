@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.Reflection.PortableExecutable;
 using Backend.Methods.Jobs;
 using Backend.Methods.Comments;
+using Backend.Methods.Notifications;
 
 [Route("api/jobs")]
 [ApiController]
@@ -18,6 +19,7 @@ public class JobsController : ControllerBase
     private readonly UpdateJob _updateJobService;
     private readonly DeleteJob _deleteJobService;
     private readonly Apply _applyService;
+    private readonly NotisLogService _notisLogService;
 
     public JobsController(IApplicationConfiguration appConfig)
     {
@@ -27,6 +29,7 @@ public class JobsController : ControllerBase
         _updateJobService = new UpdateJob(_connectionString);
         _deleteJobService = new DeleteJob(_connectionString);
         _applyService = new Apply(_connectionString);
+        _notisLogService = new NotisLogService(_connectionString);
     }
 
     [HttpGet("fetch/byIssuer/{id}")]
@@ -99,7 +102,6 @@ public class JobsController : ControllerBase
 
         if (result)
         {
-
             return Ok(new { message = "Created successfully" }) ;
         }
 
@@ -141,6 +143,7 @@ public class JobsController : ControllerBase
         var response = await _applyService.ApplyToJob(user_id, job_id, resumeId);
         if (response == 1)
         {
+            bool? respone = await _notisLogService.JobNotification(user_id, job_id, "apply");
             return Ok(new { message = $"User {user_id} applied on job : {job_id} successfully!" });
         }
         else if (response == 0)
@@ -162,6 +165,7 @@ public class JobsController : ControllerBase
         var response = await _applyService.Remove(user_id, job_id);
         if (response == 1)
         {
+            bool? result = await _notisLogService.JobNotification(user_id, job_id, "unapply");
             return Ok(new { message = $"User {user_id} removed apply from job: {job_id} successfully!" });
         }
         else if (response == 0)

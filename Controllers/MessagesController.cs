@@ -1,5 +1,6 @@
 ﻿using Backend.Interfaces;
 using Backend.Methods.Convo;
+using Backend.Methods.Notifications;
 using Backend.Modules;
 using Google.Protobuf;
 using Microsoft.AspNetCore.Mvc;
@@ -22,6 +23,7 @@ namespace Backend.Controllers
 		private readonly GetMessage _convoService;
 		private readonly CreateMessage _mssgService;
 		private readonly DeleteMessage _mssgDeleteService;
+        private readonly NotisLogService _notService;
 
         public MessagesController(IApplicationConfiguration appConfig)
 		{
@@ -29,6 +31,7 @@ namespace Backend.Controllers
 			connectionString = this.appConfig.connectionString;
 			_convoService = new GetMessage(this.connectionString);
 			_mssgService = new CreateMessage(this.connectionString);
+            _notService = new NotisLogService(this.connectionString);
         }
 
 		[HttpGet("fetch/last/{senderId}/{receiverId}")]
@@ -74,6 +77,7 @@ namespace Backend.Controllers
             var respone = await _mssgService.ExecuteAsync(message);
             if (respone)
             {
+                bool? result = await _notService.MessageNotification(message.senderId, message.receiverId, message.content);
                 return Ok("message uploaded successfully!");
             }
             else
