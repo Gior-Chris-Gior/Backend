@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Reflection.PortableExecutable;
 using Backend.Methods.Jobs;
+using Backend.Methods.Comments;
 
 [Route("api/jobs")]
 [ApiController]
@@ -16,6 +17,7 @@ public class JobsController : ControllerBase
     private readonly CreateJob _createJobService;
     private readonly UpdateJob _updateJobService;
     private readonly DeleteJob _deleteJobService;
+    private readonly Apply _applyService;
 
     public JobsController(IApplicationConfiguration appConfig)
     {
@@ -24,6 +26,7 @@ public class JobsController : ControllerBase
         _createJobService = new CreateJob(_connectionString);
         _updateJobService = new UpdateJob(_connectionString);
         _deleteJobService = new DeleteJob(_connectionString);
+        _applyService = new Apply(_connectionString);
     }
 
     [HttpGet("fetch/byIssuer/{id}")]
@@ -130,6 +133,69 @@ public class JobsController : ControllerBase
         return BadRequest("Error updating article");
     }
 
+
+    [HttpPost("apply/{user_id}/{job_id}")]
+    public async Task<IActionResult> ApplyOnJob(int user_id, int job_id)
+    {
+
+        var response = await _applyService._Apply(user_id, job_id);
+        if (response == 1)
+        {
+            return Ok(new { message = $"User {user_id} applied on job : {job_id} successfully!" });
+        }
+        else if (response == 0)
+        {
+            return Ok(new { message = $"User {user_id} already applied to job: {job_id}..." });
+        }
+        else
+        {
+            return BadRequest(new { error = $"Error when User:{user_id} tries to apply on job: {job_id}" });
+        }
+
+    }
+
+
+    [HttpDelete("apply/remove/{user_id}/{job_id}")]
+    public async Task<IActionResult> RemoveApplyJob(int user_id, int job_id)
+    {
+
+        var response = await _applyService.Remove(user_id, job_id);
+        if (response == 1)
+        {
+            return Ok(new { message = $"User {user_id} removed apply from job: {job_id} successfully!" });
+        }
+        else if (response == 0)
+        {
+            return Ok(new { message = $"User {user_id} hasn't applied to job: {job_id} to begin with!" });
+        }
+        else
+        {
+            return BadRequest(new { error = $"Error when User:{user_id} tries to remove apply from job:{job_id}" });
+        }
+
+    }
+
+    [HttpGet("apply/check/{user_id}/{job_id}")]
+    public async Task<IActionResult> CheckApplyJob(int user_id, int job_id)
+    {
+        return Ok(await _applyService.Check(user_id, job_id));
+    }
+
+
+    [HttpPut("apply/update/{job_id}")]
+    public async Task<IActionResult> UpdateJobApplyCount(int job_id)
+    {
+        bool? response = await _applyService.UpdateJob(job_id);
+        if (response == true)
+        {
+            return Ok(new { message = $"Job:{job_id} apply count updated" });
+        }
+        else
+        {
+            return BadRequest(new { message = $"[INTERNAL ERROR] Can't update job:{job_id} apply count" });
+        }
+
+    }
 
 
     //[HttpGet("search/content/{searchText}")]
