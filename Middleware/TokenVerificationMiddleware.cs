@@ -12,7 +12,6 @@ namespace Backend.Middleware
 
 	public class TokenVerificationMiddleware
 	{
-		//TODO: DECODE TOKEN AND CHECK IF IT CORRESPONDS TO THE USER
 		private readonly RequestDelegate _next;
 		private readonly string _encoderSecret;
 
@@ -90,7 +89,7 @@ namespace Backend.Middleware
 				int requestId = -1;
 				try
 				{
-					//requestId = Int32.Parse(context.Request.Headers["userId"]);
+					requestId = Int32.Parse(context.Request.Headers["userId"]);
 				}
 				catch (FormatException)
 				{
@@ -99,16 +98,12 @@ namespace Backend.Middleware
 					return;
                 }
 				long tokenId = (long)payload["id"];
-				//if (requestId != tokenId)
-				//{
-				//	context.Response.StatusCode = 401;
-				//	await context.Response.WriteAsync("Request User ID / token ID mismatch.");
-				//	return;
-				//}
-				context.Items["userId"] = tokenId;
-
-
-
+				if (requestId != tokenId)
+				{
+					context.Response.StatusCode = 401;
+					await context.Response.WriteAsync("Request User ID / token ID mismatch.");
+					return;
+				}
                 if (context.Request.Path.StartsWithSegments("/ping/admin"))
                 {
 					//modify to allow only moderators pls @GIOURGOUL_MIKRH_FWKIA
