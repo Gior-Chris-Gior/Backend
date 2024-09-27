@@ -23,73 +23,39 @@
         /// <param name="user_id"></param>
         /// <param name="article_id"></param>
         /// <returns></returns>
-        public async Task<int> _Apply(int user_id, int job_id)
+        public async Task<int> ApplyToJob(int user_id, int job_id, string resume_id)
         {
             int result = 1;
             //try checking if exists already...
+            if (await Check(user_id, job_id))
+                return 0;
+
             using (var connection = new MySqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-
-                // Query to fetch articles with author info and their comments
                 string query = @"
-                    SELECT * FROM user_applies_on_job WHERE user_id=@Id AND job_id=@JobId";
+                INSERT INTO user_applies_on_job (user_id, job_id, resume_id)
+                VALUES (@UserId, @JobId, @ResumeId)";
 
                 using (var command = new MySqlCommand(query, connection))
                 {
-                    command.Parameters.AddWithValue("@Id", user_id);
                     command.Parameters.AddWithValue("@JobId", job_id);
+                    command.Parameters.AddWithValue("@UserId", user_id);
+                    command.Parameters.AddWithValue("@ResumeId", resume_id);
 
-
-                    using (var reader = await command.ExecuteReaderAsync())
-                    {
-                        if (reader.HasRows)//already liked this
-                        {
-                            result = 0;
-                        }
-                    }
-                }
-            }
-            if (result == 0)
-            {
-                return result;
-            }
-            else
-            {
-                using (var connection = new MySqlConnection(_connectionString))
-                {
-                    await connection.OpenAsync();
-                    string query = @"
-                    INSERT INTO user_applies_on_job (user_id, job_id)
-                    VALUES (@UserId, @JobId)";
-
-                    using (var command = new MySqlCommand(query, connection))
-                    {
-                        command.Parameters.AddWithValue("@JobId", job_id);
-                        command.Parameters.AddWithValue("@UserId", user_id);
-
-                        int rowsAffected = await command.ExecuteNonQueryAsync();
-                        if (rowsAffected > 0)
-                        {
-                            return 1;
-                        }
-                        else
-                        {
-                            return -1;
-                        }
-                    }
+                    int rowsAffected = await command.ExecuteNonQueryAsync();
+                    if (rowsAffected > 0)
+                        return 1;
+                    return -1;
                 }
             }
         }
         public async Task<bool> Check(int user_id, int job_id)
         {
-            bool hasApplied = false;
-
             using (var connection = new MySqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
 
-                // Query to check if the user has already liked the article
                 string query = @"
                 SELECT * FROM user_applies_on_job WHERE user_id=@UserId AND job_id=@JobId";
 
@@ -102,13 +68,12 @@
                     {
                         if (reader.HasRows)
                         {
-                            hasApplied = true; // If there are rows, the user has liked the article
+                            return true;
                         }
                     }
                 }
             }
-
-            return hasApplied;
+            return false;
         }
 
         /// <summary>
@@ -120,12 +85,10 @@
         public async Task<int> Remove(int user_id, int job_id)
         {
             int result = 0;
-            //try checking if exists already...
             using (var connection = new MySqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
 
-                // Query to fetch articles with author info and their comments
                 string query = @"
                     SELECT * FROM user_applies_on_job WHERE user_id=@Id AND job_id=@JobId";
 
@@ -134,10 +97,9 @@
                     command.Parameters.AddWithValue("@Id", user_id);
                     command.Parameters.AddWithValue("@JobId", job_id);
 
-
                     using (var reader = await command.ExecuteReaderAsync())
                     {
-                        if (reader.HasRows)//already liked this
+                        if (reader.HasRows)
                         {
                             result = 1;
                         }
@@ -187,7 +149,6 @@
             {
                 await connection.OpenAsync();
 
-                // Query to fetch articles with author info and their comments
                 string query = @"
                     SELECT Count(*) FROM user_applies_on_job WHERE job_id=@JobId";
 

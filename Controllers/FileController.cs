@@ -35,12 +35,30 @@ namespace Backend.Controllers
 
             return Ok(new { fileName = stringGuid + fileExtension });
         }
+
         [HttpPost("/upload/video"), RequestSizeLimit(50_000_000)]
         public async Task<IActionResult> PostVideo([FromForm] IFormFile file)
         {
             var mimeType = MimeMapping.MimeUtility.GetMimeMapping(file.FileName);
             if (mimeType != "video/mp4")
                 return BadRequest(new { error = "Only .mp4 file format is supported." });
+
+            string fileExtension = Path.GetExtension(file.FileName);
+            string stringGuid = Guid.NewGuid().ToString();
+
+            var savePath = Path.Combine(Directory.GetCurrentDirectory(), "files", stringGuid + fileExtension);
+            using (var stream = new FileStream(savePath, FileMode.Create))
+                await file.CopyToAsync(stream);
+
+            return Ok(new { fileName = stringGuid + fileExtension });
+        }
+
+        [HttpPost("upload/pdf"), RequestSizeLimit(10_000_000)]
+        public async Task<IActionResult> PostPdf([FromForm] IFormFile file)
+        {
+            var mimeType = MimeMapping.MimeUtility.GetMimeMapping(file.FileName);
+            if (mimeType != "application/pdf")
+                return BadRequest(new { error = "You can only upload .pdf files." });
 
             string fileExtension = Path.GetExtension(file.FileName);
             string stringGuid = Guid.NewGuid().ToString();
