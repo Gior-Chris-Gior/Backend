@@ -14,25 +14,32 @@ using System.Threading.Tasks;
 public class GetArticle
 {
     private readonly string _connectionString;
+    private readonly int LIMIT = 10;
 
     public GetArticle(string connectionString)
     {
         _connectionString = connectionString;
     }
 
-    public async Task<List<object>> GetArticlesByAuthor(int id)
+    public async Task<(int, List<object>)> GetArticlesByAuthor(int id, int page)
     {
         List<object> articles = new List<object>();
+        int total_articles = 0;
         using (var connection = new MySqlConnection(_connectionString))
         {
             await connection.OpenAsync();
             string articleQuery = @"
             SELECT a.id as Id, a.title as Title
             FROM article a
-            WHERE a.user_id = @Id";
+            WHERE a.user_id = @Id
+            ORDER BY Id ASC
+            LIMIT @Limit
+            OFFSET @Offset";
             using (var articleCommand = new MySqlCommand(articleQuery, connection))
             {
                 articleCommand.Parameters.AddWithValue("@Id", id);
+                articleCommand.Parameters.AddWithValue("@Limit", LIMIT);
+                articleCommand.Parameters.AddWithValue("@Offset", LIMIT * page);
 
                 using (var reader = await articleCommand.ExecuteReaderAsync())
                 {
@@ -48,8 +55,26 @@ public class GetArticle
                     }
                 }
             }
+
+            string countQuery = @"
+            SELECT COUNT(*) AS article_count
+            FROM article a
+            WHERE a.user_id = @Id";
+
+            using (var countCommand = new MySqlCommand(countQuery, connection))
+            {
+                countCommand.Parameters.AddWithValue("@Id", id);
+
+                using (var reader = await countCommand.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        total_articles = reader.GetInt32("article_count");
+                    }
+                }
+            }
         }
-        return articles;
+        return (total_articles / LIMIT, articles);
     }
 
 
