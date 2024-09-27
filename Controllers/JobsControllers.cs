@@ -134,11 +134,11 @@ public class JobsController : ControllerBase
     }
 
 
-    [HttpPost("apply/{user_id}/{job_id}")]
-    public async Task<IActionResult> ApplyOnJob(int user_id, int job_id)
+    [HttpPost("apply/{user_id}/{job_id}/{resumeId}")]
+    public async Task<IActionResult> ApplyOnJob(int user_id, int job_id, string resumeId)
     {
 
-        var response = await _applyService._Apply(user_id, job_id);
+        var response = await _applyService.ApplyToJob(user_id, job_id, resumeId);
         if (response == 1)
         {
             return Ok(new { message = $"User {user_id} applied on job : {job_id} successfully!" });
