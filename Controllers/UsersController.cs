@@ -125,7 +125,7 @@ namespace Backend.Controllers
             return Ok(new { results = new List<object>() });
         }
 
-        [HttpPut("update}")]
+        [HttpPut("update")]
         public async Task<IActionResult> UpdateUser(JsonObject jsonuser)
         {
             if (jsonuser == null)
