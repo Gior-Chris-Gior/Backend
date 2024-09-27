@@ -125,8 +125,8 @@ namespace Backend.Controllers
             return Ok(new { results = new List<object>() });
         }
 
-        [HttpPut("update/{userId}")]
-        public async Task<IActionResult> UpdateUser(int userId, JsonObject jsonuser)
+        [HttpPut("update}")]
+        public async Task<IActionResult> UpdateUser(JsonObject jsonuser)
         {
             if (jsonuser == null)
             {
@@ -136,7 +136,7 @@ namespace Backend.Controllers
             var userToUpdate = JsonConvert.DeserializeObject<User>(jsonuser.ToString());
 
             
-            if (userToUpdate == null || userToUpdate.id != userId)
+            if (userToUpdate == null)
             {
                 return BadRequest("Invalid user data");
             }

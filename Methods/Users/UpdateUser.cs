@@ -25,7 +25,7 @@
                 SET name = @Name, lastname = @Lastname,
                     interests = @Interests, profile_description = @Profile_description,
                     profile_picture = @Profile_picture, birthdate = @Birthdate,
-                    role = @Role, password = @Password, phone = @Phone
+                     password = @Password, phone = @Phone
                 WHERE id = @Id";
 
                 using (var command = new MySqlCommand(query, connection))
@@ -36,8 +36,7 @@
                     command.Parameters.AddWithValue("@Interests", user.interests);             
                     command.Parameters.AddWithValue("@Profile_description", user.profile_description); 
                     command.Parameters.AddWithValue("@Profile_picture", user.profile_picture); 
-                    command.Parameters.AddWithValue("@Birthdate", user.birthdate);             
-                    command.Parameters.AddWithValue("@Role", user.role);                       
+                    command.Parameters.AddWithValue("@Birthdate", user.birthdate);                                  
                     command.Parameters.AddWithValue("@Password", user.password);               
                     command.Parameters.AddWithValue("@Phone", user.phone);                     
 
