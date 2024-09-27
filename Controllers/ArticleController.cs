@@ -50,6 +50,14 @@ public class ArticlesController : ControllerBase
         return Ok(new { pages = pages, articles = articles });
     }
 
+    [HttpGet("fetch/byAuthor/{id}")]
+    public async Task<IActionResult> GetArticlesbyAuthor(int id)
+    {
+        var response = await _articleService.GetArticlesByAuthor(id);
+
+        return Ok(response);
+    }
+
 
     [HttpGet("fetch/random/{limit}")]
     public async Task<IActionResult> GetArticlesRandom(int limit)

@@ -1,4 +1,5 @@
 ﻿using Backend.Modules;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 using MySql.Data.MySqlClient;
 using Mysqlx.Crud;
 using System;
@@ -19,6 +20,38 @@ public class GetArticle
     public GetArticle(string connectionString)
     {
         _connectionString = connectionString;
+    }
+
+    public async Task<List<object>> GetArticlesByAuthor(int id)
+    {
+        List<object> articles = new List<object>();
+        using (var connection = new MySqlConnection(_connectionString))
+        {
+            await connection.OpenAsync();
+            string articleQuery = @"
+            SELECT a.id as Id, a.title as Title
+            FROM article a
+            WHERE a.user_id = @Id";
+            using (var articleCommand = new MySqlCommand(articleQuery, connection))
+            {
+                articleCommand.Parameters.AddWithValue("@Id", id);
+                articleCommand.Parameters.AddWithValue("@Limit", LIMIT);
+
+                using (var reader = await articleCommand.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        object to_add = new
+                        {
+                            Id = reader.GetInt32("Id"),
+                            Title = reader.GetString("Title"),
+                        };
+                        articles.Add(to_add);
+                    }
+                }
+            }
+        }
+        return articles;
     }
 
     public async Task<(int, List<object>)> GetArticlesByAuthor(int id, int page)
