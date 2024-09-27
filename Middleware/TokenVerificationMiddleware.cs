@@ -131,11 +131,43 @@ namespace Backend.Middleware
                     return;
                 }
 
+				if (context.Request.Path.StartsWithSegments("/api/notifications"))
+				{
+					// Extract the 'id' parameter from the query string
+					if (context.Request.Query.TryGetValue("id", out var idValue))
+					{
+						// Convert the id to an integer if needed
+						if (int.TryParse(idValue, out int userId))
+						{
+
+							// Check if the id matches the tokenId
+							if (userId != tokenId)
+							{
+								context.Response.StatusCode = 401; // Unauthorized
+								await context.Response.WriteAsync("This user has no access to notification of other users");
+								return;
+							}
+						}
+						else
+						{
+							context.Response.StatusCode = 400; // Bad Request
+							await context.Response.WriteAsync("Invalid id format");
+							return;
+						}
+					}
+					else
+					{
+						context.Response.StatusCode = 400; // Bad Request
+						await context.Response.WriteAsync("Id parameter is missing");
+						return;
+					}
 
 
 
-                await _next(context);
-				return;
+
+					await _next(context);
+					return;
+				}
 			}
 		}
 	}

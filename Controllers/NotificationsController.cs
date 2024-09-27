@@ -28,10 +28,8 @@ namespace Backend.Controllers
         {
             //int userId = (int)HttpContext.Items["id"];
 
-            List<Notification> notificationList = new List<Notification>();
-            notificationList = await _fetchService.Fetch(id, pageNumber);
+            return Ok(await _fetchService.Fetch(id, pageNumber));
 
-            return Ok(notificationList);
         }
 
         [HttpGet("fetch/{id}")]
@@ -46,23 +44,23 @@ namespace Backend.Controllers
         }
 
 
-        [HttpPost("create")]
-        public async Task<IActionResult> CreateNotification([FromBody] Notification notification)
-        {
-            if (notification == null)
-                return BadRequest("Empty Body");
-            
-            bool result = await _createService.ExecuteAsync(notification);
+        //[HttpPost("create")]
+        //public async Task<IActionResult> CreateNotification([FromBody] Notification notification)
+        //{
+        //    if (notification == null)
+        //        return BadRequest("Empty Body");
 
-            if (result)
-                return Ok("Notification Sent");
-            return BadRequest("Unknown error");
-        }
+        //    bool result = await _createService.ExecuteAsync(notification);
 
-        [HttpDelete("delete/{id}")]
+        //    if (result)
+        //        return Ok("Notification Sent");
+        //    return BadRequest("Unknown error");
+        //}
+
+        [HttpDelete("delete/{id}")] //SECURITY FROM MIDDLEWARE SOS!
         public async Task<IActionResult> DeleteNotification(int id)
         {
-            
+
             bool result = await _deleteService.ExecuteAsync(id);
             if (result)
             {
