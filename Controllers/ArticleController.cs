@@ -42,12 +42,12 @@ public class ArticlesController : ControllerBase
         return Ok(JsonConvert.SerializeObject(article));
     }
 
-    [HttpGet("fetch/byAuthor/{id}")]
-    public async Task<IActionResult> GetArticlesbyAuthor(int id)
+    [HttpGet("fetch/byAuthor/{id}/{page}")]
+    public async Task<IActionResult> GetArticlesbyAuthor(int id, int page)
     {
-        var response  = await _articleService.GetArticlesByAuthor(id);
+        (int pages, List<object> articles) = await _articleService.GetArticlesByAuthor(id, page);
 
-        return Ok(response);
+        return Ok(new { pages = pages, articles = articles });
     }
 
 
