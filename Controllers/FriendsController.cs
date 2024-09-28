@@ -1,4 +1,5 @@
 ﻿using Backend.Interfaces;
+using Backend.Methods.Notifications;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 
@@ -18,6 +19,7 @@ public class FriendsController : ControllerBase
     private readonly CreateFriend _createFriend;
     private readonly DeleteFriend _deleteFriend;
     private readonly UpdateFriend _updateFriend;
+    private readonly NotisLogService _notisLogService;
 
     public FriendsController(IApplicationConfiguration appConfig)
     {
@@ -30,6 +32,7 @@ public class FriendsController : ControllerBase
         _createFriend = new CreateFriend(_connectionString);
         _deleteFriend = new DeleteFriend(_connectionString);
         _updateFriend = new UpdateFriend(_connectionString);
+        _notisLogService = new NotisLogService(_connectionString);
     }
 
     [HttpGet("requests/fetch/sent/{user_id}/{pageNumber}")]
@@ -101,7 +104,8 @@ public class FriendsController : ControllerBase
         if (status is null && status1 is null)
         {
             var response = await _createFriend.SEND_REQUEST(sender_id, receiver_id);
-            if(response) { 
+            if(response) {
+                bool? result = await _notisLogService.FriendNotification(sender_id, receiver_id, "send");
                 return Ok("Friend request sent!");
             }
             else
@@ -122,6 +126,7 @@ public class FriendsController : ControllerBase
             var response = await _createFriend.ACCEPT(sender_id, receiver_id);
             if (response)
             {
+                bool? result = await _notisLogService.FriendNotification(receiver_id, sender_id, "accept");
                 return Ok("Friend request accepted!");
             }
             else
@@ -140,6 +145,7 @@ public class FriendsController : ControllerBase
         var response = await _deleteFriend.REMOVE(sender_id, receiver_id);
         if (response)
         {
+            bool? result = await _notisLogService.FriendNotification(sender_id, receiver_id, "decline");
             return Ok("Friend request declined!");
         }
         else
@@ -180,6 +186,7 @@ public class FriendsController : ControllerBase
             var response = await _updateFriend.BLOCK(sender_id, receiver_id);
             if (response)
             {
+                bool? result = await _notisLogService.FriendNotification(sender_id, receiver_id, "block");
                 return Ok($"User {sender_id} blocked {receiver_id}");
             }
             return BadRequest($"Can't set block status between {sender_id} and {receiver_id}");
@@ -199,6 +206,7 @@ public class FriendsController : ControllerBase
             var response = await _updateFriend.UNBLOCK(sender_id, receiver_id);
             if (response)
             {
+                bool? result = await _notisLogService.FriendNotification(sender_id, receiver_id, "unblock");
                 return Ok(new { message = $"Unblocked user with ID {receiver_id} successfully." });
             }
             return BadRequest(new { error = "Generic error." });

@@ -17,22 +17,24 @@
             _connectionString = connectionString;
         }
 
-        public async Task<List<Notification>> Fetch(int userId, int pageNumber)
+        public async Task<List<object>> Fetch(int userId, int pageNumber)
         {
             if (pageNumber < 0)
             {
-                return new List<Notification>();
+                return new List<object>();
             }
             int offset = LIMIT * pageNumber;
-            List<Notification> result = new List<Notification>();
+            List<object> result = new List<object>();
             using (var connection = new MySqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
                 string query = @"
-                SELECT notifications.id, notifications.content, notifications.user_id, notifications.source_id, notifications.date, notifications.type, user.name, user.lastname
+                SELECT notifications.id, notifications.content, notifications.date, u1.profile_picture
                 FROM notifications
-                JOIN user ON user.id = notifications.user_id
+                JOIN user AS u ON u.id = notifications.user_id
+                JOIN user AS u1 ON u1.id = notifications.source_id
                 WHERE user_id = @UserId
+                ORDER by notifications.date DESC
                 LIMIT @Limit
                 OFFSET @Offset";
 
@@ -46,13 +48,13 @@
                     {
                         while (await reader.ReadAsync())
                         {
-                            Notification toAdd = new Notification
+                            object toAdd = new 
                             {
                                 id = reader.GetInt32("id"),
                                 content = reader.GetString("content"),
-                                user_id = reader.GetInt32("user_id"),
-                                type = reader.GetString("type"),
-                                date = reader.GetString("date")
+                                date = reader.GetString("date"),
+                                multimedia = reader.GetString("profile_picture"),
+            
                             };
                             result.Add(toAdd);
                         }

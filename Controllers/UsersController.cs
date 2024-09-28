@@ -18,6 +18,7 @@ namespace Backend.Controllers
         private readonly UserLogin _userLoginService;
         private readonly UserSearch _userSearchService;
         private string encoderSecret;
+        private readonly UpdateUser _updateUserService;
 
         public UsersController(IApplicationConfiguration appConfig)
 		{
@@ -28,6 +29,7 @@ namespace Backend.Controllers
             _getUserService = new getUser(connectionString);
             _userLoginService = new UserLogin(connectionString, this.encoderSecret);
             _userSearchService = new UserSearch(connectionString);
+            _updateUserService = new UpdateUser(connectionString);
         }
 
         [HttpPost("SignUp")]
@@ -122,5 +124,35 @@ namespace Backend.Controllers
         {
             return Ok(new { results = new List<object>() });
         }
+
+        [HttpPut("update")]
+        public async Task<IActionResult> UpdateUser(JsonObject jsonuser)
+        {
+            if (jsonuser == null)
+            {
+                return BadRequest("Invalid JSON data");
+            }
+
+            var userToUpdate = JsonConvert.DeserializeObject<User>(jsonuser.ToString());
+
+            
+            if (userToUpdate == null)
+            {
+                return BadRequest("Invalid user data");
+            }
+
+           
+            bool isUpdated = await _updateUserService.ExecuteAsync(userToUpdate);
+
+            if (isUpdated)
+            {
+                return Ok("User updated successfully");
+            }
+            else
+            {
+                return BadRequest("User update failed");
+            }
+        }
+
     }
 }

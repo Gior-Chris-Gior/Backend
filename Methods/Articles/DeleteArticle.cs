@@ -14,18 +14,39 @@
 
         public async Task<bool> ExecuteAsync(int id)
         {
+            bool affected_rows_delete_comments = false;
+            bool affected_rows_delete_article = false;
+            bool affected_rows_delete_likes = false;
             using (var connection = new MySqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                string query = "DELETE FROM article WHERE id = @Id";
+                string query = "DELETE FROM user_comments_on_article WHERE article_id=@Id";
+                
 
                 using (var command = new MySqlCommand(query, connection))
                 {
                     command.Parameters.AddWithValue("@Id", id);
                     int affectedRows = await command.ExecuteNonQueryAsync();
-                    return affectedRows > 0;
+                    affected_rows_delete_comments = affectedRows > 0;
                 }
+                query = "DELETE FROM user_likes_article WHERE article_id = @Id";
+                using (var command = new MySqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@Id", id);
+                    int affectedRows = await command.ExecuteNonQueryAsync();
+                    affected_rows_delete_likes = affectedRows > 0;
+                }
+                query = "DELETE FROM article WHERE id = @Id";
+                using (var command = new MySqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@Id", id);
+                    int affectedRows = await command.ExecuteNonQueryAsync();
+                    affected_rows_delete_article = affectedRows > 0;
+                }
+
+                
             }
+            return  affected_rows_delete_article ;
         }
 
         public async Task<bool> ExecuteAsync(int id, string title)
