@@ -24,7 +24,7 @@
                UPDATE user
                 SET name = @Name, lastname = @Lastname,
                     interests = @Interests, profile_description = @Profile_description,
-                    profile_picture = @Profile_picture, birthdate = @Birthdate,
+                    profile_picture = @Profile_picture, 
                      password = @Password, phone = @Phone
                 WHERE id = @Id";
 
@@ -33,10 +33,9 @@
                     command.Parameters.AddWithValue("@Id", user.id);                           
                     command.Parameters.AddWithValue("@Name", user.name);                      
                     command.Parameters.AddWithValue("@Lastname", user.lastname);              
-                    command.Parameters.AddWithValue("@Interests", user.interests);             
-                    command.Parameters.AddWithValue("@Profile_description", user.profile_description); 
-                    command.Parameters.AddWithValue("@Profile_picture", user.profile_picture); 
-                    command.Parameters.AddWithValue("@Birthdate", user.birthdate);                                  
+                    command.Parameters.AddWithValue("@Interests", interetsString);             
+                    command.Parameters.AddWithValue("@Profile_description", user.profile_description);
+                    command.Parameters.AddWithValue("@Profile_picture", user.profile_picture is  null ? "image.png" : user.profile_picture);
                     command.Parameters.AddWithValue("@Password", user.password);               
                     command.Parameters.AddWithValue("@Phone", user.phone);                     
 
