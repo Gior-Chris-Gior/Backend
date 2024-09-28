@@ -36,7 +36,7 @@
                     command.Parameters.AddWithValue("@Id", user.id);                           
                     command.Parameters.AddWithValue("@Name", user.name);                      
                     command.Parameters.AddWithValue("@Lastname", user.lastname);              
-                    command.Parameters.AddWithValue("@Interests", interetsString);             
+                    command.Parameters.AddWithValue("@Interests", interestsString);             
                     command.Parameters.AddWithValue("@Profile_description", user.profile_description);
                     command.Parameters.AddWithValue("@Profile_picture", user.profile_picture is  null ? "image.png" : user.profile_picture);
                     command.Parameters.AddWithValue("@Password", user.password);               
