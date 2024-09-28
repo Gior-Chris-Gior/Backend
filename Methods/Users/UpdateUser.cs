@@ -15,7 +15,7 @@
 
         public async Task<bool> ExecuteAsync(User user)
         {
-            string interetsString = string.Join(",", user.interests);
+            string interestsString = string.Join(",", user.interests);
 
             using (var connection = new MySqlConnection(_connectionString))
             {
@@ -30,6 +30,9 @@
 
                 using (var command = new MySqlCommand(query, connection))
                 {
+                    if (user.profile_picture == null)
+                        user.profile_picture = "image.png";
+
                     command.Parameters.AddWithValue("@Id", user.id);                           
                     command.Parameters.AddWithValue("@Name", user.name);                      
                     command.Parameters.AddWithValue("@Lastname", user.lastname);              
