@@ -1,4 +1,5 @@
 ﻿using Backend.Modules;
+using Microsoft.JSInterop.Infrastructure;
 using MySql.Data.MySqlClient;
 using Mysqlx.Crud;
 using System;
@@ -22,6 +23,86 @@ public class GetJob
         _connectionString = connectionString;
     }
 
+    public async Task<bool> CheckOwnership(int user_id, int job_id)
+    {
+        using (var connection = new MySqlConnection(_connectionString))
+        {
+            await connection.OpenAsync();
+
+            // Query to fetch jobs with author info
+            string query = @"
+                SELECT id, issuer_id
+                FROM job_post 
+                WHERE id=@Id AND issuer_id=@Issuer
+
+               ";
+
+            using (var command = new MySqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@Issuer", user_id);
+                command.Parameters.AddWithValue("@Id", job_id);
+
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+
+                    return reader.HasRows;
+                }
+            }
+        }
+    }
+    public async Task<List<object>> SeeWhoApplied(int job_id)
+    {
+        string resume_id = string.Empty;
+        List<object> response = new List<object>();
+        using (var connection = new MySqlConnection(_connectionString))
+        {
+            await connection.OpenAsync();
+
+            // Query to fetch jobs with author info
+            string query = @"
+                SELECT u.name, u.lastname, u.id, u.profile_picture, j.resume_id
+                FROM user u
+                JOIN user_applies_on_job j ON u.id = j.user_id
+                WHERE j.job_id = @JobId;
+               ";
+            using (var command = new MySqlCommand(query, connection))
+            {
+                command.Parameters.AddWithValue("@JobId", job_id);
+
+
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+
+                    while (await reader.ReadAsync())
+                    {
+                        // Create an anonymous object with the required fields
+                        try
+                        {
+                            resume_id = reader.GetString("resume_id");
+                        }
+                        catch (Exception ex) {
+
+                            resume_id = "not found";
+                        }
+                            
+                        var dot = new
+                        {
+                            Id = reader.GetValue("id"),
+                            Username = reader.GetString("name") + " " + reader.GetString("lastname"),
+                            Pic = reader.GetString("profile_picture"),
+                            ResumeId= resume_id,
+                            
+                        };
+                        
+
+                        response.Add(dot); // Add the anonymous object to the list
+                    }
+                }
+                return response;
+            }
+        }
+
+    }
     /// <summary>
     /// Returns Jobs in Pages/Batches
     /// </summary>
