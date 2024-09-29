@@ -22,6 +22,8 @@ public class ArticlesController : ControllerBase
     private readonly Like _like;
     private readonly NotisLogService _notificationsLogger;
     private readonly View _view;
+    private readonly RecommendationService _recommendationService;
+    
 
     public ArticlesController(IApplicationConfiguration appConfig)
     {
@@ -33,6 +35,23 @@ public class ArticlesController : ControllerBase
         _like = new Like(_connectionString);
         _notificationsLogger = new NotisLogService(_connectionString);
         _view = new View(_connectionString);
+        //_recommendationService = new RecommendationService(_connectionString, 10, 0.5, 1);
+    }
+
+    [HttpGet("fetch/reccomended/{user_id}")]
+    public async Task<IActionResult> GetReccomendedArticled(int user_id)
+    {
+        RecommendationService _recommendationService = await RecommendationService.CreateAsync(_connectionString, 10, 0.5, 1, 0.001);
+        return Ok(await _recommendationService.GetTopArticlesForUserAsync(user_id));
+    }
+
+    [HttpGet("update/reccomendations")]
+    public async Task<IActionResult> UpdateRecco()
+    {
+        RecommendationService _recommendationService = await RecommendationService.CreateAsync(_connectionString, 10, 0.5, 1, 0.001);
+
+        await _recommendationService.StoreHighestRatedTopicsForAllUsersAsync();
+        return Ok();
     }
 
     [HttpGet("fetch/{id}")]

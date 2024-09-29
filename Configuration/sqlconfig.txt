@@ -1,1 +1,1 @@
-server=mydb-project.mysql.database.azure.com;uid=dbmasteruser;pwd=Ogiorgouleinaimiapapia123;database=mydb
+server=mydb-project.mysql.database.azure.com;uid=dbmasteruser;pwd=Ogiorgouleinaimiapapia123;database=mydb_test
