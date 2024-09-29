@@ -116,7 +116,7 @@ namespace Backend.Methods.Convo
 
             using (MySqlCommand command = new MySqlCommand(sqlQuery, _connection))
             {
-                // Add parameters to prevent SQL injection
+               
                 command.Parameters.AddWithValue("@member1", member1);
                 command.Parameters.AddWithValue("@member2", member2);
                 command.Parameters.AddWithValue("@limit", LIMIT);
@@ -124,10 +124,10 @@ namespace Backend.Methods.Convo
 
                 using (MySqlDataReader reader = command.ExecuteReader())
                 {
-                    // Check if the reader has rows
+                    
                     if (reader.HasRows)
                     {
-                        // Iterate through the rows
+                        
                         while (await reader.ReadAsync())
                         {
                             Message message = new Message();
@@ -164,10 +164,10 @@ namespace Backend.Methods.Convo
 
                 using (MySqlDataReader reader = command.ExecuteReader())
                 {
-                    // Check if the reader has rows
+               
                     if (reader.HasRows)
                     {
-                        // Iterate through the rows
+                       
                         while (await reader.ReadAsync())
                         {
                             message_num = reader.GetInt32("message_num");

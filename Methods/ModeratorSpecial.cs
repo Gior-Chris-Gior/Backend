@@ -489,7 +489,7 @@ namespace Backend.Methods
                     {
                         while (reader.Read())
                         {
-                            jobIds.Add(reader.GetInt32(0)); // assuming article_id is the first column
+                            jobIds.Add(reader.GetInt32(0));
                         }
                     }
                 }
@@ -512,7 +512,7 @@ namespace Backend.Methods
 
                                 // Split topics by commas and add to the list (remove empty entries)
                                 var topics = topicsData.Split(',', StringSplitOptions.RemoveEmptyEntries)
-                                                        .Select(t => t.Trim()); // Trim extra spaces
+                                                        .Select(t => t.Trim());
 
                                 jobTopics.AddRange(topics);
                             }
