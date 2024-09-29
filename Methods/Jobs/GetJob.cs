@@ -62,9 +62,9 @@ public class GetJob
 
             // Query to fetch all articles
             string articlesQuery = @"
-                SELECT j.id, j.position, user.name, user.lastname, j.topics, j.created_at, j.multimedia
-                FROM article a
-                JOIN user ON a.user_id = user.id";
+                SELECT j.id, j.position, user.name, user.lastname, j.topics, j.created_at, j.multimedia, j.issuer_id
+                FROM job_post j
+                JOIN user ON j.issuer_id = user.id";
 
             using (var articlesCommand = new MySqlCommand(articlesQuery, connection))
             {
@@ -77,7 +77,7 @@ public class GetJob
                             Id = reader.GetInt32("id"),
                             Position = reader.GetString("position"),
                             Issuer = string.Concat(reader.GetString("name"), " ", reader.GetString("lastname")),
-                            IssuerId = reader.GetInt32("user_id"),
+                            IssuerId = reader.GetInt32("issuer_id"),
                             Multimedia = reader.GetString("multimedia"),
                             Created_at = reader.GetString("created_at"),
                             Topics = reader["topics"] != DBNull.Value
