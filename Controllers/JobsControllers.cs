@@ -8,6 +8,7 @@ using System.Reflection.PortableExecutable;
 using Backend.Methods.Jobs;
 using Backend.Methods.Comments;
 using Backend.Methods.Notifications;
+using Backend.Methods;
 
 [Route("api/jobs")]
 [ApiController]
@@ -20,6 +21,7 @@ public class JobsController : ControllerBase
     private readonly DeleteJob _deleteJobService;
     private readonly Apply _applyService;
     private readonly NotisLogService _notisLogService;
+    private readonly View _view;
 
     public JobsController(IApplicationConfiguration appConfig)
     {
@@ -30,6 +32,7 @@ public class JobsController : ControllerBase
         _deleteJobService = new DeleteJob(_connectionString);
         _applyService = new Apply(_connectionString);
         _notisLogService = new NotisLogService(_connectionString);
+        _view = new View(_connectionString);
     }
 
     [HttpGet("fetch/byIssuer/{id}")]
@@ -213,6 +216,26 @@ public class JobsController : ControllerBase
             return BadRequest(new { error = $"Job doesn't belong to issuer with id :{user_id} to freely view appliers" });
 
         }
+    }
+
+    [HttpPost("view/{user_id}/{job_id}")]
+    public async Task<IActionResult> ViewJob(int user_id, int job_id)
+    {
+
+        var response = await _view.MarkonJob(user_id, job_id);
+        if (response == 1)
+        {
+            return Ok(new { message = $"User {user_id} viewed job:{job_id} successfully!" });
+        }
+        else if (response == 0)
+        {
+            return Ok(new { message = $"User {user_id} viewed job: {job_id}..." });
+        }
+        else
+        {
+            return BadRequest(new { error = $"Error when User:{user_id} tries to view job: {job_id}" });
+        }
+
     }
     //[HttpGet("search/content/{searchText}")]
     //public async Task<IActionResult> SearchJobsByContent(string searchText)

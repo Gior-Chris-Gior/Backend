@@ -46,13 +46,13 @@ namespace Backend.Middleware
 				return;
 			}
 
-            if (context.Request.Path.StartsWithSegments("/ping"))
-            {
-                await _next(context);
-                return;
-            }
+			if (context.Request.Path.StartsWithSegments("/ping"))
+			{
+				await _next(context);
+				return;
+			}
 
-            if (!context.Request.Headers.ContainsKey("token"))
+			if (!context.Request.Headers.ContainsKey("token"))
 			{
 				context.Response.StatusCode = 401; // Unauthorized
 				await context.Response.WriteAsync("JWT is missing.");
@@ -73,8 +73,8 @@ namespace Backend.Middleware
 					IJwtDecoder decoder = new JwtDecoder(serializer, validator, urlEncoder, algorithm);
 					var json = decoder.Decode(token, _encoderSecret);
 					payload = decoder.DecodeToObject<Dictionary<string, object>>(token, _encoderSecret);
-                }
-                catch (TokenNotYetValidException)
+				}
+				catch (TokenNotYetValidException)
 				{
 					context.Response.StatusCode = 401;
 					await context.Response.WriteAsync("JWT not yet valid.");
@@ -89,22 +89,23 @@ namespace Backend.Middleware
 				catch (SignatureVerificationException)
 				{
 					context.Response.StatusCode = 401;
-                    await context.Response.WriteAsync("JWT has invalid signature.");
+					await context.Response.WriteAsync("JWT has invalid signature.");
 					return;
-                }
+				}
 				int requestId = -1;
 				int requestRole = -1;
 				try
 				{
+					Console.WriteLine($"{context.Request.Headers.Values} + {context.Request.Headers.Keys}");
 					requestId = Int32.Parse(context.Request.Headers["userId"]);
 					requestRole = Int32.Parse(context.Request.Headers["role"]);
 				}
 				catch (FormatException)
 				{
-                    context.Response.StatusCode = 400;
-                    await context.Response.WriteAsync("Invalid request User ID / Role.");
+					context.Response.StatusCode = 400;
+					await context.Response.WriteAsync("Invalid request User ID / Role.");
 					return;
-                }
+				}
 				long tokenId = (long)payload["id"];
 				if (requestId != tokenId)
 				{
@@ -112,25 +113,25 @@ namespace Backend.Middleware
 					await context.Response.WriteAsync("Request User ID / token User ID mismatch.");
 					return;
 				}
-                long roleFromToken = (long)payload["role"];
-                if (context.Request.Path.StartsWithSegments("/ping/admin"))
-                {
-					
+
+
+				long roleFromToken = (long)payload["admin"];
+				if (context.Request.Path.StartsWithSegments("/ping/admin"))
+				{
 					if (roleFromToken != 1)
 					{
 						context.Response.StatusCode = 401;
 						await context.Response.WriteAsync("You do not have access to this resource.");
 						return;
 					}
-                    await _next(context);
-                    return;
-                }
+					await _next(context);
+					return;
+				}
 
 				if (context.Request.Path.StartsWithSegments("/api/moderator"))
 				{
 					if (roleFromToken != 1)
 					{
-
 						context.Response.StatusCode = 401;
 						await context.Response.WriteAsync("You do not have access to this resource.");
 						return;
@@ -138,50 +139,44 @@ namespace Backend.Middleware
 					await _next(context);
 					return;
 				}
-                await _next(context);
-                return;
-            
 
-                  
+				// 				if (context.Request.Path.StartsWithSegments("/api/notifications"))
+				// 				{
+				// 					// Extract the 'id' parameter from the query string
+				// 					if (context.Request.Query.TryGetValue("id", out var idValue))
+				// 					{
+				// 						// Convert the id to an integer if needed
+				// 						if (int.TryParse(idValue, out int userId))
+				// 						{
 
-// 				if (context.Request.Path.StartsWithSegments("/api/notifications"))
-// 				{
-// 					// Extract the 'id' parameter from the query string
-// 					if (context.Request.Query.TryGetValue("id", out var idValue))
-// 					{
-// 						// Convert the id to an integer if needed
-// 						if (int.TryParse(idValue, out int userId))
-// 						{
-
-// 							// Check if the id matches the tokenId
-// 							if (userId != tokenId)
-// 							{
-// 								context.Response.StatusCode = 401; // Unauthorized
-// 								await context.Response.WriteAsync("This user has no access to notification of other users");
-// 								return;
-// 							}
-// 						}
-// 						else
-// 						{
-// 							context.Response.StatusCode = 400; // Bad Request
-// 							await context.Response.WriteAsync("Invalid id format");
-// 							return;
-// 						}
-// 					}
-// 					else
-// 					{
-// 						context.Response.StatusCode = 400; // Bad Request
-// 						await context.Response.WriteAsync("Id parameter is missing");
-// 						return;
-// 					}
-
-
-
-
-					await _next(context);
-					return;
-				}
+				// 							// Check if the id matches the tokenId
+				// 							if (userId != tokenId)
+				// 							{
+				// 								context.Response.StatusCode = 401; // Unauthorized
+				// 								await context.Response.WriteAsync("This user has no access to notification of other users");
+				// 								return;
+				// 							}
+				// 						}
+				// 						else
+				// 						{
+				// 							context.Response.StatusCode = 400; // Bad Request
+				// 							await context.Response.WriteAsync("Invalid id format");
+				// 							return;
+				// 						}
+				// 					}
+				// 					else
+				// 					{
+				// 						context.Response.StatusCode = 400; // Bad Request
+				// 						await context.Response.WriteAsync("Id parameter is missing");
+				// 						return;
+				// 					}
+				await _next(context);
+				return;
 			}
+		}
+
+	}
+
 
 
 	public static class TokenVerificationMiddlewareExtensions

@@ -91,5 +91,215 @@ namespace Backend.Methods
 
             return comments;
         }
+
+        public int GetUsersCount()
+        {
+            int response = 0;
+
+            try
+            {
+                using (var connection = new MySqlConnection(_connectionString))
+                {
+                    // Open the connection synchronously
+                    connection.Open();
+
+                    // Query to fetch the count of users
+                    string query = @"SELECT COUNT(*) FROM user";
+
+                    using (var command = new MySqlCommand(query, connection))
+                    {
+                        using (var reader = command.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                response = reader.GetInt32(0);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // Handle exception and return 0 in case of error
+                return 0;
+            }
+
+            return response;
+        }
+
+
+        public List<string> ArticleTopicsOnThemUserCommented(int userId)
+        {
+            List<string> articleTopics = new List<string>();
+
+            using (var connection = new MySqlConnection(_connectionString))
+            {
+                // Open the connection synchronously
+                connection.Open();
+
+                // SQL query to get article IDs from comments table where the user has commented
+                string sqlQuery = $"SELECT DISTINCT article_id FROM comments WHERE user_id = {userId}";
+                List<int> articleIds = new List<int>();
+
+                // Get all article_ids the user has commented on
+                using (var command = new MySqlCommand(sqlQuery, connection))
+                {
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            articleIds.Add(reader.GetInt32(0)); // assuming article_id is the first column
+                        }
+                    }
+                }
+
+                if (articleIds.Count > 0)
+                {
+                    // Convert articleIds to a comma-separated string for the next query
+                    string articleIdList = string.Join(",", articleIds);
+
+                    // SQL query to get topics from the articles table for the relevant article IDs
+                    string topicQuery = $"SELECT topics FROM articles WHERE id IN ({articleIdList})";
+                    using (var topicCommand = new MySqlCommand(topicQuery, connection))
+                    {
+                        using (var topicReader = topicCommand.ExecuteReader())
+                        {
+                            while (topicReader.Read())
+                            {
+                                // Assuming 'topics' is a comma-separated string of article topics
+                                string topicsData = topicReader.GetString(0);
+
+                                // Split topics by commas and add to the list (remove empty entries)
+                                var topics = topicsData.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries)
+                                                        .Select(t => t.Trim()); // Trim extra spaces
+
+                                articleTopics.AddRange(topics);
+                            }
+                        }
+                    }
+
+                    // Remove any duplicates from the list of article topics
+                    articleTopics = articleTopics.Distinct().ToList();
+                }
+            }
+
+            return articleTopics;
+        }
+
+        public List<string> TopicsFromLikedArticles(int userId)
+        {
+            List<string> articleTopics = new List<string>();
+
+            using (var connection = new MySqlConnection(_connectionString))
+            {
+                // Open the connection synchronously
+                connection.Open();
+
+                // SQL query to get article IDs from comments table where the user has commented
+                string sqlQuery = $"SELECT DISTINCT article_id FROM user_likes_article WHERE user_id = {userId}";
+                List<int> articleIds = new List<int>();
+
+                // Get all article_ids the user has commented on
+                using (var command = new MySqlCommand(sqlQuery, connection))
+                {
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            articleIds.Add(reader.GetInt32(0)); // assuming article_id is the first column
+                        }
+                    }
+                }
+
+                if (articleIds.Count > 0)
+                {
+                    // Convert articleIds to a comma-separated string for the next query
+                    string articleIdList = string.Join(",", articleIds);
+
+                    // SQL query to get topics from the articles table for the relevant article IDs
+                    string topicQuery = $"SELECT topics FROM articles WHERE id IN ({articleIdList})";
+                    using (var topicCommand = new MySqlCommand(topicQuery, connection))
+                    {
+                        using (var topicReader = topicCommand.ExecuteReader())
+                        {
+                            while (topicReader.Read())
+                            {
+                                // Assuming 'topics' is a comma-separated string of article topics
+                                string topicsData = topicReader.GetString(0);
+
+                                // Split topics by commas and add to the list (remove empty entries)
+                                var topics = topicsData.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries)
+                                                        .Select(t => t.Trim()); // Trim extra spaces
+
+                                articleTopics.AddRange(topics);
+                            }
+                        }
+                    }
+
+                    // Remove any duplicates from the list of article topics
+                    articleTopics = articleTopics.Distinct().ToList();
+                }
+            }
+
+            return articleTopics;
+        }
+
+        public List<string> TopicsFromViewedArticles(int userId)
+        {
+            List<string> articleTopics = new List<string>();
+
+            using (var connection = new MySqlConnection(_connectionString))
+            {
+                // Open the connection synchronously
+                connection.Open();
+
+                // SQL query to get article IDs from comments table where the user has commented
+                string sqlQuery = $"SELECT DISTINCT article_id FROM user_views_article WHERE user_id = {userId}";
+                List<int> articleIds = new List<int>();
+
+                // Get all article_ids the user has commented on
+                using (var command = new MySqlCommand(sqlQuery, connection))
+                {
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            articleIds.Add(reader.GetInt32(0)); // assuming article_id is the first column
+                        }
+                    }
+                }
+
+                if (articleIds.Count > 0)
+                {
+                    // Convert articleIds to a comma-separated string for the next query
+                    string articleIdList = string.Join(",", articleIds);
+
+                    // SQL query to get topics from the articles table for the relevant article IDs
+                    string topicQuery = $"SELECT topics FROM articles WHERE id IN ({articleIdList})";
+                    using (var topicCommand = new MySqlCommand(topicQuery, connection))
+                    {
+                        using (var topicReader = topicCommand.ExecuteReader())
+                        {
+                            while (topicReader.Read())
+                            {
+                                // Assuming 'topics' is a comma-separated string of article topics
+                                string topicsData = topicReader.GetString(0);
+
+                                // Split topics by commas and add to the list (remove empty entries)
+                                var topics = topicsData.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries)
+                                                        .Select(t => t.Trim()); // Trim extra spaces
+
+                                articleTopics.AddRange(topics);
+                            }
+                        }
+                    }
+
+                    // Remove any duplicates from the list of article topics
+                    articleTopics = articleTopics.Distinct().ToList();
+                }
+            }
+
+            return articleTopics;
+        }
     }
 }

@@ -24,7 +24,7 @@
 				await Console.Out.WriteLineAsync($"Task completed flawless-- Elapsed Time {elapsedMillis} ms.");
 				await _next(httpContext);
 			}
-			catch (Exception ex)
+				catch (Exception ex)
 			{
 
 				await Console.Out.WriteLineAsync("Following exception caught by Middleware!!!!");
