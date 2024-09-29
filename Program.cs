@@ -6,6 +6,14 @@ using Backend.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.WebHost.ConfigureKestrel(serverOptions =>
+{
+    serverOptions.ListenAnyIP(5032, listenOptions =>
+    {
+        listenOptions.UseHttps("cert/localhost.pfx", "123456");
+    });
+});
+
 // Add services to the container.
 builder.Services.AddSingleton<IApplicationConfiguration, ApplicationConfiguration>();
 builder.Services.AddControllers();
