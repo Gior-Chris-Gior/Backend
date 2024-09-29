@@ -51,6 +51,12 @@ namespace Backend.Middleware
 				await _next(context);
 				return;
 			}
+			
+			if (context.Request.Path.StartsWithSegments("/api/file"))
+			{
+				await _next(context);
+				return;
+			}
 
 			if (!context.Request.Headers.ContainsKey("token"))
 			{
@@ -97,7 +103,7 @@ namespace Backend.Middleware
 				try
 				{
 					Console.WriteLine($"{context.Request.Headers.Values} + {context.Request.Headers.Keys}");
-					requestId = Int32.Parse(context.Request.Headers["userId"]);
+					requestId = Int32.Parse(context.Request.Headers["id"]);
 					requestRole = Int32.Parse(context.Request.Headers["role"]);
 				}
 				catch (FormatException)

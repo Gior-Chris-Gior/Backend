@@ -22,6 +22,7 @@ public class GetArticle
         _connectionString = connectionString;
     }
 
+
     public async Task<List<object>> GetArticlesByAuthor(int id)
     {
         List<object> articles = new List<object>();
@@ -53,6 +54,7 @@ public class GetArticle
         }
         return articles;
     }
+
 
     public async Task<(int, List<object>)> GetArticlesByAuthor(int id, int page)
     {

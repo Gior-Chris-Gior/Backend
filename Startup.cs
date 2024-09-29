@@ -26,15 +26,15 @@ namespace DatabaseCommunication
             services.AddCors(options =>
 				{
 					options.AddPolicy("AllowAll", builder =>
-						builder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
+						builder.AllowAnyHeader().AllowAnyMethod().AllowCredentials());
 				}
 			);
         }
 
 		public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
 		{
-
-			//app.UseTokenVerificationMiddleware();
+            app.UseCors("AllowAll");
+            //app.UseTokenVerificationMiddleware();
 			app.UseDontCrashMiddleware();
 
 			if (env.IsDevelopment())
@@ -49,7 +49,6 @@ namespace DatabaseCommunication
 				endpoints.MapControllers();
 			});
 
-            app.UseCors("AllowAll");
         }
 	}
 }

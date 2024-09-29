@@ -9,6 +9,7 @@ using Backend.Methods.Articles;
 using Backend.Methods.Comments;
 using Backend.Methods;
 using Backend.Methods.Users;
+using static System.Net.Mime.MediaTypeNames;
 
 [Route("api/moderator")]
 [ApiController]
@@ -27,11 +28,7 @@ public class ModeratorController : ControllerBase
         _articleService = new GetArticle(_connectionString);
     }
 
-    [HttpGet("users")]
-    public async Task<IActionResult> GetAllUsers()
-    {
-        return Ok(await _service.GetAllUsersList());
-    }
+    
 
     [HttpGet("profiles/{user_id}")]
     public async Task<IActionResult> GetUserProfile(int user_id)
@@ -65,9 +62,15 @@ public class ModeratorController : ControllerBase
         return Ok(await _articleService.GetArticlesByAuthorModerated(user_id));
     }
 
-    [HttpGet("users/count")]
-    public async Task<IActionResult> GetUsersCount()
+    [HttpGet("all/{user_id}")]
+    public async Task<IActionResult> GetAllInfoForUser(int user_id)
     {
-        return Ok(_service.GetUsersCount());
+        User u = await _userService.GetUser(user_id);
+        List<object> comments = await _service.GetAllCommentsByUser(user_id);
+        List<object> articles = await _articleService.GetArticlesByAuthorModerated(user_id);
+
+        var result_json = JsonConvert.SerializeObject(new { user = u, comments = comments, articles = articles});
+        byte[] content = System.Text.Encoding.UTF8.GetBytes(result_json);
+        return File(content, "application/json", user_id + ".json");
     }
 }

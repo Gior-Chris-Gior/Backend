@@ -16,11 +16,14 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowLocalhost3000",
         builder => builder.WithOrigins("http://localhost:3000", "http://localhost:3001", "http://localhost:3002")
+                          .AllowAnyHeader()
                           .AllowAnyMethod()
-                          .AllowAnyHeader());
+                          .AllowCredentials());
 });
 
 var app = builder.Build();
+
+app.UseCors("AllowLocalhost3000");
 
 app.UseDontCrashMiddleware();
 //app.UseTokenVerificationMiddleware();
@@ -31,8 +34,6 @@ if (app.Environment.IsDevelopment())
 	app.UseSwagger();
 	app.UseSwaggerUI();
 }
-
-app.UseCors("AllowLocalhost3000");
 
 //app.UseHttpsRedirection();
 

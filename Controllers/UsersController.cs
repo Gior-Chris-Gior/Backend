@@ -1,4 +1,5 @@
 ﻿using Backend.Interfaces;
+using Backend.Methods;
 using Backend.Methods.Users;
 using Backend.Modules;
 using Microsoft.AspNetCore.Mvc;
@@ -19,6 +20,7 @@ namespace Backend.Controllers
         private readonly UserSearch _userSearchService;
         private string encoderSecret;
         private readonly UpdateUser _updateUserService;
+        private readonly ModeratorSpecial _special_yam_yam_FWKIAAAA;
 
         public UsersController(IApplicationConfiguration appConfig)
 		{
@@ -30,6 +32,13 @@ namespace Backend.Controllers
             _userLoginService = new UserLogin(connectionString, this.encoderSecret);
             _userSearchService = new UserSearch(connectionString);
             _updateUserService = new UpdateUser(connectionString);
+            _special_yam_yam_FWKIAAAA =new ModeratorSpecial(connectionString);
+        }
+
+        [HttpGet("users")]
+        public async Task<IActionResult> GetAllUsersCount()
+        {
+            return Ok(await _special_yam_yam_FWKIAAAA.GetUsersCountAsync());
         }
 
         [HttpPost("SignUp")]
