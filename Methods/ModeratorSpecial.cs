@@ -92,6 +92,41 @@ namespace Backend.Methods
             return comments;
         }
 
+
+        public async Task<int> GetUsersCountAsync()
+        {
+            int response = 0;
+
+            try
+            {
+                using (var connection = new MySqlConnection(_connectionString))
+                {
+                    // Open the connection synchronously
+                    await connection.OpenAsync();
+
+                    // Query to fetch the count of users
+                    string query = @"SELECT COUNT(*) FROM user";
+
+                    using (var command = new MySqlCommand(query, connection))
+                    {
+                        using (var reader =await command.ExecuteReaderAsync())
+                        {
+                            while (await reader.ReadAsync())
+                            {
+                                response = reader.GetInt32(0);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // Handle exception and return 0 in case of error
+                return 0;
+            }
+
+            return response;
+        }
         public int GetUsersCount()
         {
             int response = 0;
