@@ -30,12 +30,15 @@ namespace Backend.Methods
         private double learningRate; // Learning rate (η)
         private double regularization; // Regularization term (to prevent overfitting)
         private double[,]? ratingsMatrix; // User-topic ratings matrix (M x N)
-        private double[,]? interestMatrix; // User-topic interest matrix (M x N)
+        public double[,]? interestMatrix; // User-topic interest matrix (M x N)
         private HashSet<(int, int)> knownEntries; // Set S of known entries (i,j)
         double ERROR_LIMIT; //error tolerance
 
+        // Now, we assign the scores to the interest matrix
+        
+
         // Constructor: Initialize the matrix factorization model
-        private RecommendationService(string connectionString, int numFeatures, double learningRate, double regularization, double error_tolerance)
+        public RecommendationService(string connectionString, int numFeatures, double learningRate, double regularization, double error_tolerance)
         {
             ERROR_LIMIT = error_tolerance;
             moderatorCollection = new ModeratorSpecial(connectionString);
@@ -44,6 +47,8 @@ namespace Backend.Methods
             this.Interests = PredefinedInterests.InterestMap;
             _connectionString = connectionString;
             this.numTopics = this.Interests.Count;
+            List<int> users =  moderatorCollection.GetAllUsersIdsList(); // Assume this fetches a list of user IDs
+            
             this.numFeatures = numFeatures;
             this.learningRate = learningRate;
             this.regularization = regularization;
@@ -53,27 +58,18 @@ namespace Backend.Methods
             F = InitializeMatrix(numFeatures, numTopics);
 
             knownEntries = new HashSet<(int, int)>();
-        }
 
-        // Initializes the user dictionary in ascending order
-        private async Task InitializeUsers()
-        {
-            List<int> users = await moderatorCollection.GetAllUsersIdsList(); // Assume this fetches a list of user IDs
             userDictionary = users.OrderBy(userId => userId).Select((userId, index) => new { userId, index })
                                   .ToDictionary(x => x.userId, x => x.index);
             numUsers = userDictionary.Count; // Update numUsers based on the user dictionary
 
-            // Now we can initialize V with the correct number of users
+
+            // Now, we assign the scores to the interest matrix
+            this.interestMatrix = new double[numUsers, numTopics];
             V = InitializeMatrix(numUsers, numFeatures); // Re-initialize V with the correct size
         }
 
 
-        public static async Task<RecommendationService> CreateAsync(string connectionString, int numFeatures, double learningRate, double regularization, double error_tolerance)
-        {
-            var service = new RecommendationService(connectionString, numFeatures, learningRate, regularization, error_tolerance);
-            await service.InitializeUsers(); // Initialize users asynchronously
-            return service;
-        }
 
 
         // MATCH A TOPIC/INTEREST TO A NUMBER SO WE CAN FACTORIZE LATER
@@ -117,7 +113,7 @@ namespace Backend.Methods
                 if (topicId != -1) // Only add known topics
                 {
                     if (!interestScores.ContainsKey(topicId))
-                        interestScores[topicId] = 0;
+                        interestScores[topicId] = 5;
                     interestScores[topicId] += 5; // Assign a weight of 5 for likes
                 }
             }
@@ -130,7 +126,7 @@ namespace Backend.Methods
                 if (topicId != -1)
                 {
                     if (!interestScores.ContainsKey(topicId))
-                        interestScores[topicId] = 0;
+                        interestScores[topicId] = 3;
                     interestScores[topicId] += 3; // Assign a weight of 3 for comments
                 }
             }
@@ -143,17 +139,23 @@ namespace Backend.Methods
                 if (topicId != -1)
                 {
                     if (!interestScores.ContainsKey(topicId))
-                        interestScores[topicId] = 0;
-                    interestScores[topicId] += 1; // Assign a weight of 1 for views
+                    {
+                        interestScores[topicId] = 1;
+                    }
+                    else
+                    {
+                        interestScores[topicId] += 1; // Assign a weight of 1 for views
+                    }
                 }
             }
 
-            // Now, we assign the scores to the interest matrix
-            interestMatrix = new double[numUsers, numTopics];
+            
             foreach (var topic in interestScores)
             {
-                interestMatrix[userIndex, topic.Key] = topic.Value; // Use the user index from the dictionary
+                Console.WriteLine($"FOR USER {userIndex} inserted at column {topic.Key} value {topic.Value}");
+                this.interestMatrix[userIndex, topic.Key] = topic.Value; // Use the user index from the dictionary
                 knownEntries.Add((userIndex, topic.Key)); // Add known (i,j) pairs to S
+                
             }
         }
 
@@ -177,12 +179,17 @@ namespace Backend.Methods
             {
                 // Get the topics of the article
                 List<string> articleTopics =  moderatorCollection.TopicsFromViewedArticles(articleId); // Assuming this method exists
+                Console.WriteLine($"FOR article id ${articleId} topic count {articleTopics.Count}");
                 foreach (var topic in articleTopics)
                 {
                     int topicId = GetTopicIndex(topic);
+                    Console.WriteLine($"finding {topic}...");
                     if (topicId != -1)
-                    {
+                    { 
                         knownEntries.Add((userIndex, topicId)); // Mark the (user, topic) as a known entry
+                    } else
+                    {
+                        Console.WriteLine($"NOT FOUND ARTICLE WITH NAME: {topic}");
                     }
                 }
             }
@@ -238,11 +245,10 @@ namespace Backend.Methods
                 {
                     // Predict the rating for (i, j)
                     double predictedRating = PredictInterest(i, j);
-                    double actualRating = interestMatrix[i, j];
+                    double actualRating = this.interestMatrix[i, j];
 
                     // Compute error eij = actual - predicted
                     double error = actualRating - predictedRating;
-
                     // Update user feature matrix V and topic feature matrix F
                     for (int k = 0; k < numFeatures; k++)
                     {
@@ -276,7 +282,7 @@ namespace Backend.Methods
             foreach (var (i, j) in knownEntries)
             {
                 double predictedRating = PredictInterest(i, j);
-                double actualRating = interestMatrix[i, j];
+                double actualRating = this.interestMatrix[i, j];
                 double error = actualRating - predictedRating;
                 sumSquaredError += error * error;
             }
@@ -302,6 +308,7 @@ namespace Backend.Methods
                 }
 
                 // Trigger the matrix factorization training process after initializing data
+                
                 Train(ITERATIONS_NUMBER); // You can adjust the maxIterations as needed
                 
                 // Now, store the highest-rated topics in the database
@@ -313,7 +320,7 @@ namespace Backend.Methods
 
                     for (int topicId = 0; topicId < numTopics; topicId++)
                     {
-                        double interestScore = interestMatrix[userIndex, topicId]; // Use userIndex for accessing interestMatrix
+                        double interestScore = this.interestMatrix[userIndex, topicId]; // Use userIndex for accessing interestMatrix
                         interestScores.Add((topicId, interestScore));
                         Console.WriteLine($"Topic {GetTopicByIndex(topicId)} scored {interestScore}");
                     }

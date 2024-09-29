@@ -22,6 +22,7 @@ public class JobsController : ControllerBase
     private readonly Apply _applyService;
     private readonly NotisLogService _notisLogService;
     private readonly View _view;
+    private readonly RecoServiceForJobs _recommendationService;
 
     public JobsController(IApplicationConfiguration appConfig)
     {
@@ -33,6 +34,23 @@ public class JobsController : ControllerBase
         _applyService = new Apply(_connectionString);
         _notisLogService = new NotisLogService(_connectionString);
         _view = new View(_connectionString);
+        _recommendationService = new RecoServiceForJobs(_connectionString, 10, 0.5, 1, 0.001);
+
+    }
+
+    [HttpGet("fetch/recommended/{user_id}")]
+    public async Task<IActionResult> GetReccomendedJob(int user_id)
+    {
+
+        return Ok(await _recommendationService.GetTopJobsForUserAsync(user_id));
+    }
+
+
+    [HttpGet("update/reccomendations")]
+    public async Task<IActionResult> UpdateRecco()
+    {
+        await _recommendationService.StoreHighestRatedTopicsForAllUsersAsync();
+        return Ok();
     }
 
     [HttpGet("fetch/byIssuer/{id}")]

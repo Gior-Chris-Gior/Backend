@@ -35,21 +35,18 @@ public class ArticlesController : ControllerBase
         _like = new Like(_connectionString);
         _notificationsLogger = new NotisLogService(_connectionString);
         _view = new View(_connectionString);
-        //_recommendationService = new RecommendationService(_connectionString, 10, 0.5, 1);
+        _recommendationService = new RecommendationService(_connectionString, 10, 0.5, 1, 0.001);
     }
 
-    [HttpGet("fetch/reccomended/{user_id}")]
-    public async Task<IActionResult> GetReccomendedArticled(int user_id)
-    {
-        RecommendationService _recommendationService = await RecommendationService.CreateAsync(_connectionString, 10, 0.5, 1, 0.001);
+    [HttpGet("fetch/recommended/{user_id}")]
+    public async Task<IActionResult> GetReccomendedArticled(int user_id) { 
+    
         return Ok(await _recommendationService.GetTopArticlesForUserAsync(user_id));
     }
 
     [HttpGet("update/reccomendations")]
     public async Task<IActionResult> UpdateRecco()
     {
-        RecommendationService _recommendationService = await RecommendationService.CreateAsync(_connectionString, 10, 0.5, 1, 0.001);
-
         await _recommendationService.StoreHighestRatedTopicsForAllUsersAsync();
         return Ok();
     }
