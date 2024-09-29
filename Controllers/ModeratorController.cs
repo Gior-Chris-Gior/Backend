@@ -65,4 +65,9 @@ public class ModeratorController : ControllerBase
         return Ok(await _articleService.GetArticlesByAuthorModerated(user_id));
     }
 
+    [HttpGet("users/count")]
+    public async Task<IActionResult> GetUsersCount()
+    {
+        return Ok(_service.GetUsersCount());
+    }
 }

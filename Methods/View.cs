@@ -75,18 +75,18 @@ namespace Backend.Methods
         }
     
         public async Task<List<int>> GetArticleIdsUserViewed(int user_id)
-    {
+        {
         List<int> viewedArticles = new List<int>();
 
 
         using (var connection = new MySqlConnection(_connectionString))
         {
-            await connection.OpenAsync();
+           await  connection.OpenAsync();
                 string sqlQuery = $"SELECT article_id from user_views_article WHERE user_id=@UserId";
             using (var command = new MySqlCommand(sqlQuery, connection))
             {
                 command.Parameters.AddWithValue("@UserId", user_id);
-                using (var reader = await command.ExecuteReaderAsync())
+                using (var reader =  await command.ExecuteReaderAsync())
                 {
                     while (await reader.ReadAsync())
                     {
@@ -137,7 +137,7 @@ namespace Backend.Methods
                     await connection.OpenAsync();
                     string query = @"
                     INSERT INTO user_views_job (user_id, job_id)
-                    VALUES (@UserId, @ArticleId)";
+                    VALUES (@UserId, @JobId)";
 
                     using (var command = new MySqlCommand(query, connection))
                     {

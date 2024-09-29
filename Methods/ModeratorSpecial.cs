@@ -53,6 +53,40 @@ namespace Backend.Methods
             return users;
         }
 
+
+        public async Task<List<int>> GetAllUsersIdsList()
+        {
+
+            List<int> users = new List<int>(); // List to store only the required fields
+
+            using (var connection = new MySqlConnection(_connectionString))
+            {
+                await connection.OpenAsync();
+
+                // Query to fetch jobs with author info
+                string query = @"
+                SELECT id
+                FROM user";
+
+                using (var command = new MySqlCommand(query, connection))
+                {
+
+
+                    using (var reader = await command.ExecuteReaderAsync())
+                    {
+                        while (await reader.ReadAsync())
+                        {
+                            // Create an anonymous object with the required fields
+
+                            int Id = reader.GetInt32("id");
+                            users.Add(Id); // Add the anonymous object to the list
+                        }
+                    }
+                }
+            }
+
+            return users;
+        }
         public async Task<List<object>> GetAllCommentsByUser(int id)
         {
 
@@ -92,7 +126,7 @@ namespace Backend.Methods
             return comments;
         }
 
-        public int GetUsersCount()
+        public async Task<int> GetUsersCount()
         {
             int response = 0;
 
@@ -101,16 +135,16 @@ namespace Backend.Methods
                 using (var connection = new MySqlConnection(_connectionString))
                 {
                     // Open the connection synchronously
-                    connection.Open();
+                    await connection.OpenAsync();
 
                     // Query to fetch the count of users
                     string query = @"SELECT COUNT(*) FROM user";
 
                     using (var command = new MySqlCommand(query, connection))
                     {
-                        using (var reader = command.ExecuteReader())
+                        using (var reader = await command.ExecuteReaderAsync())
                         {
-                            while (reader.Read())
+                            while (await reader.ReadAsync())
                             {
                                 response = reader.GetInt32(0);
                             }
@@ -127,28 +161,31 @@ namespace Backend.Methods
             return response;
         }
 
+        
+  
 
-        public List<string> ArticleTopicsOnThemUserCommented(int userId)
+        public async Task<List<string>> ArticleTopicsOnThemUserCommented(int userId)
         {
             List<string> articleTopics = new List<string>();
 
             using (var connection = new MySqlConnection(_connectionString))
             {
                 // Open the connection synchronously
-                connection.Open();
+                await connection.OpenAsync();
 
                 // SQL query to get article IDs from comments table where the user has commented
-                string sqlQuery = $"SELECT DISTINCT article_id FROM comments WHERE user_id = {userId}";
+                string sqlQuery = $"SELECT DISTINCT article_id FROM user_comments_on_article WHERE user_id = @UserId";
                 List<int> articleIds = new List<int>();
 
                 // Get all article_ids the user has commented on
                 using (var command = new MySqlCommand(sqlQuery, connection))
                 {
-                    using (var reader = command.ExecuteReader())
+                    command.Parameters.AddWithValue("@UserId", userId);
+                    using (var reader =  await command.ExecuteReaderAsync())
                     {
-                        while (reader.Read())
+                        while (await reader.ReadAsync())
                         {
-                            articleIds.Add(reader.GetInt32(0)); // assuming article_id is the first column
+                            articleIds.Add(reader.GetInt32("article_id")); // assuming article_id is the first column
                         }
                     }
                 }
@@ -159,12 +196,13 @@ namespace Backend.Methods
                     string articleIdList = string.Join(",", articleIds);
 
                     // SQL query to get topics from the articles table for the relevant article IDs
-                    string topicQuery = $"SELECT topics FROM articles WHERE id IN ({articleIdList})";
+                    string topicQuery = $"SELECT topics FROM article WHERE id IN (@ArticleIdList)";
                     using (var topicCommand = new MySqlCommand(topicQuery, connection))
                     {
-                        using (var topicReader = topicCommand.ExecuteReader())
+                        topicCommand.Parameters.AddWithValue($"@ArticleIdList", articleIdList);
+                        using (var topicReader = await topicCommand.ExecuteReaderAsync())
                         {
-                            while (topicReader.Read())
+                            while ( await topicReader.ReadAsync())
                             {
                                 // Assuming 'topics' is a comma-separated string of article topics
                                 string topicsData = topicReader.GetString(0);
@@ -186,14 +224,14 @@ namespace Backend.Methods
             return articleTopics;
         }
 
-        public List<string> TopicsFromLikedArticles(int userId)
+        public async Task<List<string>> TopicsFromLikedArticles(int userId)
         {
             List<string> articleTopics = new List<string>();
 
             using (var connection = new MySqlConnection(_connectionString))
             {
                 // Open the connection synchronously
-                connection.Open();
+                await connection.OpenAsync();
 
                 // SQL query to get article IDs from comments table where the user has commented
                 string sqlQuery = $"SELECT DISTINCT article_id FROM user_likes_article WHERE user_id = {userId}";
@@ -202,9 +240,9 @@ namespace Backend.Methods
                 // Get all article_ids the user has commented on
                 using (var command = new MySqlCommand(sqlQuery, connection))
                 {
-                    using (var reader = command.ExecuteReader())
+                    using (var reader = await command.ExecuteReaderAsync())
                     {
-                        while (reader.Read())
+                        while (await reader.ReadAsync())
                         {
                             articleIds.Add(reader.GetInt32(0)); // assuming article_id is the first column
                         }
@@ -217,12 +255,13 @@ namespace Backend.Methods
                     string articleIdList = string.Join(",", articleIds);
 
                     // SQL query to get topics from the articles table for the relevant article IDs
-                    string topicQuery = $"SELECT topics FROM articles WHERE id IN ({articleIdList})";
+                    string topicQuery = $"SELECT topics FROM article WHERE id IN (@ArticleIdList)";
                     using (var topicCommand = new MySqlCommand(topicQuery, connection))
                     {
-                        using (var topicReader = topicCommand.ExecuteReader())
+                        topicCommand.Parameters.AddWithValue("@ArticleIdList", articleIdList);
+                        using (var topicReader = await topicCommand.ExecuteReaderAsync())
                         {
-                            while (topicReader.Read())
+                            while (await topicReader.ReadAsync())
                             {
                                 // Assuming 'topics' is a comma-separated string of article topics
                                 string topicsData = topicReader.GetString(0);
@@ -275,7 +314,7 @@ namespace Backend.Methods
                     string articleIdList = string.Join(",", articleIds);
 
                     // SQL query to get topics from the articles table for the relevant article IDs
-                    string topicQuery = $"SELECT topics FROM articles WHERE id IN ({articleIdList})";
+                    string topicQuery = $"SELECT topics FROM article WHERE id IN ({articleIdList})";
                     using (var topicCommand = new MySqlCommand(topicQuery, connection))
                     {
                         using (var topicReader = topicCommand.ExecuteReader())

@@ -239,19 +239,66 @@ public class GetArticle
         return article;
     }
 
+
+    public async Task<List<Article>> GetAllArticlesAsync()
+    {
+        var articles = new List<Article>();
+
+        using (var connection = new MySqlConnection(_connectionString))
+        {
+            await connection.OpenAsync();
+
+            // Query to fetch all articles
+            string articlesQuery = @"
+        SELECT a.id, a.title, user.name, user.lastname, a.description, a.multimedia, a.likes, a.topics, a.user_id, a.created_at
+        FROM article a
+        JOIN user ON a.user_id = user.id";
+
+            using (var articlesCommand = new MySqlCommand(articlesQuery, connection))
+            {
+                using (var reader = await articlesCommand.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        var article = new Article
+                        {
+                            Id = reader.GetInt32("id"),
+                            Title = reader.GetString("title"),
+                            Author = string.Concat(reader.GetString("name"), " ", reader.GetString("lastname")),
+                            AuthorId = reader.GetInt32("user_id"),
+                            Description = reader.GetString("description"),
+                            Multimedia = reader.GetString("multimedia"),
+                            Likes = reader.GetInt32("likes"),
+                            Created_at = reader.GetString("created_at"),
+                            Topics = reader["topics"] != DBNull.Value
+                                ? reader.GetString("topics").Split(',').Select(topic => topic.Trim()).ToList()
+                                : new List<string>()
+                        };
+
+                        // Add the article to the list
+                        articles.Add(article);
+                    }
+                }
+            }
+        }
+
+        return articles;
+    }
+
+
     /// <summary>
     /// Gets random (no ordering in db) based on a limit parameter
     /// </summary>
     /// <param name="limit"></param>
     /// <returns></returns>
-    public async Task<List<object>> GetRandomArticlesAsync(int pageNumber)
+    public async Task<List<Article>> GetRandomArticlesAsync(int pageNumber)
     {
         if (pageNumber < 0)
         {
-            return new List<object>();
+            return new List<Article>();
         }
         int offset = pageNumber * LIMIT;
-        var articles = new List<object>();
+        var articles = new List<Article>();
 
         using (var connection = new MySqlConnection(_connectionString))
         {
@@ -278,7 +325,7 @@ public class GetArticle
                     {
                         int articleId = articleReader.GetInt32("ArticleId");
 
-                        var article = new 
+                        var article = new Article
                         {
                             Id = articleId,
                             Title = articleReader.GetString("title"),
@@ -289,7 +336,7 @@ public class GetArticle
                             Topics = articleReader["topics"] != DBNull.Value
                                 ? articleReader.GetString("topics").Split(',').Select(topic => topic.Trim()).ToList()
                                 : new List<string>(),
-                            Date = articleReader.GetString("created_at"),
+                            Created_at = articleReader.GetString("created_at"),
                         };
 
                         articles.Add(article); // Add article to the dictionary

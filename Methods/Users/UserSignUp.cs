@@ -29,7 +29,7 @@ namespace Backend.Methods.Users
                 _connection = new MySqlConnection(_connectionString);
                 await _connection.OpenAsync();
                 string interestsString = string.Join(",", u.interests);
-                string sqlQuery = "INSERT INTO user (name, lastname, phone, email, password, role, birthdate, interests, profile_description, profile_picture) VALUES (@Name, @LastName, @Phone, @Email, @Password, @Role, @Birthdate, @Interests, @Profile_Description, @Profile_Picture)";
+                string sqlQuery = "INSERT INTO user (name, lastname, phone, email, password, role, birthdate, interests, profile_description, profile_picture, fullname) VALUES (@Name, @LastName, @Phone, @Email, @Password, @Role, @Birthdate, @Interests, @Profile_Description, @Profile_Picture, @FullName)";
                 using (MySqlCommand command = new MySqlCommand(sqlQuery, _connection))
                 {
 
@@ -43,7 +43,7 @@ namespace Backend.Methods.Users
                     command.Parameters.AddWithValue("@Interests", interestsString);
                     command.Parameters.AddWithValue("@Profile_Description", u.profile_description);
                     command.Parameters.AddWithValue("@Profile_Picture", u.profile_picture);
-
+                    command.Parameters.AddWithValue("@FullName", u.name + " " + u.lastname);
 
                     int result = await command.ExecuteNonQueryAsync();
 
