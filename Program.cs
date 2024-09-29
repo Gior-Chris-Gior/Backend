@@ -23,10 +23,9 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowLocalhost3000",
-        builder => builder.WithOrigins("http://localhost:3000", "http://localhost:3001", "http://localhost:3002")
+        builder => builder.AllowAnyOrigin()
                           .AllowAnyHeader()
-                          .AllowAnyMethod()
-                          .AllowCredentials());
+                          .AllowAnyMethod());
 });
 
 var app = builder.Build();

@@ -63,6 +63,6 @@ public class ModeratorController : ControllerBase
 
         var result_json = JsonConvert.SerializeObject(new { user = u, comments = comments, articles = articles});
         byte[] content = System.Text.Encoding.UTF8.GetBytes(result_json);
-        return File(content, "application/json", user_id + ".json");
+        return File(content, "application/octetstream", user_id + ".json");
     }
 }

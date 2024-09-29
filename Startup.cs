@@ -26,7 +26,7 @@ namespace DatabaseCommunication
             services.AddCors(options =>
 				{
 					options.AddPolicy("AllowAll", builder =>
-						builder.AllowAnyHeader().AllowAnyMethod().AllowCredentials());
+						builder.AllowAnyHeader().AllowAnyMethod().AllowCredentials().AllowAnyOrigin());
 				}
 			);
         }
