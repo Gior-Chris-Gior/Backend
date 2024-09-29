@@ -129,7 +129,7 @@ namespace Backend.Methods.Users
                         // Execute the command and obtain a data reader
                         using (var reader = await command.ExecuteReaderAsync())
                         {
-                            // Check if the reader has rows
+                           
                             if (reader.HasRows)
                             {
                                 while (await reader.ReadAsync())
@@ -150,7 +150,7 @@ namespace Backend.Methods.Users
                                         profile_description = reader.GetString(9)
                                     };
 
-                                    // Add the user to the list
+                                    
                                     users.Add(user);
                                 }
                             }
@@ -162,7 +162,7 @@ namespace Backend.Methods.Users
             {
                 // Log the exception and return an empty list
                 Console.WriteLine("An error occurred: " + ex.Message);
-                return users; // Return an empty list in case of error
+                return users; 
             }
 
             return users;
