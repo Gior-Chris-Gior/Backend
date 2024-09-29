@@ -191,15 +191,15 @@ public class GetJob
                         {
                             Id= reader.GetInt32("id"),
                             Issuer = $"{reader.GetString("name")} {reader.GetString("lastname")}", // Issuer (name + lastname)
-                            Position = reader.GetString("position"), // Position
-                            CreatedAt = reader.GetString("created_at"), // Created at
+                            Position = reader.GetString("position"),
+                            CreatedAt = reader.GetString("created_at"), 
                             Topics = reader["topics"] != DBNull.Value
                                 ? reader.GetString("topics").Split(',').Select(topic => topic.Trim()).ToList() // Topics as a list
                                 : new List<string>(),
                             Multimedia = reader.GetString("multimedia")
                         };
 
-                        jobsList.Add(jobInfo); // Add the anonymous object to the list
+                        jobsList.Add(jobInfo); 
                     }
                 }
             }

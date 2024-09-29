@@ -6,6 +6,14 @@ using Backend.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.WebHost.ConfigureKestrel(serverOptions =>
+{
+    serverOptions.ListenAnyIP(5032, listenOptions =>
+    {
+        listenOptions.UseHttps("cert/localhost.pfx", "123456");
+    });
+});
+
 // Add services to the container.
 builder.Services.AddSingleton<IApplicationConfiguration, ApplicationConfiguration>();
 builder.Services.AddControllers();
@@ -15,10 +23,9 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowLocalhost3000",
-        builder => builder.WithOrigins("http://localhost:3000", "http://localhost:3001", "http://localhost:3002")
+        builder => builder.AllowAnyOrigin()
                           .AllowAnyHeader()
-                          .AllowAnyMethod()
-                          .AllowCredentials());
+                          .AllowAnyMethod());
 });
 
 var app = builder.Build();

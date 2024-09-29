@@ -28,26 +28,18 @@ public class ModeratorController : ControllerBase
         _articleService = new GetArticle(_connectionString);
     }
 
-    
+    [HttpGet("users")]
+    public async Task<IActionResult> GetAllUSers()
+    {
+        return Ok(await _service.GetAllUsersList());
+    }
 
     [HttpGet("profiles/{user_id}")]
     public async Task<IActionResult> GetUserProfile(int user_id)
     {
         User response = await _userService.GetUser(user_id);
-        var to_return = new
-        {
-            id = response.id,
-            email = response.email,
-            phone = response.phone,
-            role = response.role,
-            name = response.name,
-            lastname = response.lastname,
-            birthdate = response.birthdate,
-            interests = response.interests,
-            profile_description = response.profile_description,
-            profile_picture = response.profile_picture,
-        };
-        return Ok(to_return);
+        
+        return Ok(response);
     }
 
     [HttpGet("comments/{user_id}")]
@@ -71,6 +63,6 @@ public class ModeratorController : ControllerBase
 
         var result_json = JsonConvert.SerializeObject(new { user = u, comments = comments, articles = articles});
         byte[] content = System.Text.Encoding.UTF8.GetBytes(result_json);
-        return File(content, "application/json", user_id + ".json");
+        return File(content, "application/octetstream", user_id + ".json");
     }
 }

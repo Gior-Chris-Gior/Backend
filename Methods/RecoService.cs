@@ -8,9 +8,7 @@ using System.Threading.Tasks;
 
 namespace Backend.Methods
 {
-    /// <summary>
-    /// Recommendation Service to manage user topic recommendations
-    /// </summary>
+   
     public class RecommendationService
     {
         private string _connectionString;
@@ -37,7 +35,6 @@ namespace Backend.Methods
         // Now, we assign the scores to the interest matrix
         
 
-        // Constructor: Initialize the matrix factorization model
         public RecommendationService(string connectionString, int numFeatures, double learningRate, double regularization, double error_tolerance)
         {
             ERROR_LIMIT = error_tolerance;
@@ -47,14 +44,14 @@ namespace Backend.Methods
             this.Interests = PredefinedInterests.InterestMap;
             _connectionString = connectionString;
             this.numTopics = this.Interests.Count;
-            List<int> users =  moderatorCollection.GetAllUsersIdsList(); // Assume this fetches a list of user IDs
+            List<int> users =  moderatorCollection.GetAllUsersIdsList(); 
             
             this.numFeatures = numFeatures;
             this.learningRate = learningRate;
             this.regularization = regularization;
 
             // Initialize user and topic feature matrices V and F randomly
-            V = InitializeMatrix(0, numFeatures); // Set the initial number of users to 0
+            V = InitializeMatrix(0, numFeatures); 
             F = InitializeMatrix(numFeatures, numTopics);
 
             knownEntries = new HashSet<(int, int)>();

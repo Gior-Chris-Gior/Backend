@@ -124,7 +124,6 @@ namespace Backend.Methods.Notifications
                 await connection.OpenAsync();
 
 
-                // Fetch the username from the user table
                 string query = @"SELECT name, lastname FROM user WHERE id=@Id";
                 using (var command = new MySqlCommand(query, connection))
                 {
@@ -140,7 +139,7 @@ namespace Backend.Methods.Notifications
                 }
 
 
-                // Insert notification into the notifications table
+             
 
 
                 string insertQuery = @"
@@ -149,14 +148,14 @@ namespace Backend.Methods.Notifications
 
                 using (var command = new MySqlCommand(insertQuery, connection))
                 {
-                    command.Parameters.AddWithValue("@Content", $"{executor_usrname} sent you a message: {context}"); // String content
-                    command.Parameters.AddWithValue("@UserId", target_id); // Int user_id
-                    command.Parameters.AddWithValue("@Date", DateTime.Now.ToString()); // Date as string
-                    command.Parameters.AddWithValue("@Type", "message"); // Action type as string
-                    command.Parameters.AddWithValue("@SourceId", executor_id); // Int executor_id
+                    command.Parameters.AddWithValue("@Content", $"{executor_usrname} sent you a message: {context}");
+                    command.Parameters.AddWithValue("@UserId", target_id); 
+                    command.Parameters.AddWithValue("@Date", DateTime.Now.ToString());
+                    command.Parameters.AddWithValue("@Type", "message"); 
+                    command.Parameters.AddWithValue("@SourceId", executor_id); 
 
                     int rowsAffected = await command.ExecuteNonQueryAsync();
-                    return rowsAffected > 0; // Return true if rows are affected
+                    return rowsAffected > 0; 
                 }
             }
 
@@ -172,7 +171,7 @@ namespace Backend.Methods.Notifications
                 await connection.OpenAsync();
 
 
-                // Fetch the username from the user table
+                
                 string query = @"SELECT name, lastname FROM user WHERE id=@Id";
                 using (var command = new MySqlCommand(query, connection))
                 {
@@ -188,7 +187,7 @@ namespace Backend.Methods.Notifications
                 }
 
 
-                // Insert notification into the notifications table
+                
                 if (action == "send")
                 {
                     context = $"{executor_usrname} sent you a friend request!";
@@ -216,14 +215,14 @@ namespace Backend.Methods.Notifications
 
                 using (var command = new MySqlCommand(insertQuery, connection))
                 {
-                    command.Parameters.AddWithValue("@Content", context); // String content
-                    command.Parameters.AddWithValue("@UserId", target_id); // Int user_id
-                    command.Parameters.AddWithValue("@Date", DateTime.Now.ToString()); // Date as string
-                    command.Parameters.AddWithValue("@Type", "friends network request"); // Action type as string
-                    command.Parameters.AddWithValue("@SourceId", executor_id); // Int executor_id
+                    command.Parameters.AddWithValue("@Content", context); 
+                    command.Parameters.AddWithValue("@UserId", target_id); 
+                    command.Parameters.AddWithValue("@Date", DateTime.Now.ToString()); 
+                    command.Parameters.AddWithValue("@Type", "friends network request");
+                    command.Parameters.AddWithValue("@SourceId", executor_id);
 
                     int rowsAffected = await command.ExecuteNonQueryAsync();
-                    return rowsAffected > 0; // Return true if rows are affected
+                    return rowsAffected > 0; 
                 }
             }
 
