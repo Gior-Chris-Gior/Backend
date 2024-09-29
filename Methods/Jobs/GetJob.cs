@@ -50,6 +50,53 @@ public class GetJob
             }
         }
     }
+
+
+    public async Task<List<Job>> GetAllJobsAsync()
+    {
+        var jobs = new List<Job>();
+
+        using (var connection = new MySqlConnection(_connectionString))
+        {
+            await connection.OpenAsync();
+
+            // Query to fetch all articles
+            string articlesQuery = @"
+                SELECT j.id, j.position, user.name, user.lastname, j.topics, j.created_at, j.multimedia
+                FROM article a
+                JOIN user ON a.user_id = user.id";
+
+            using (var articlesCommand = new MySqlCommand(articlesQuery, connection))
+            {
+                using (var reader = await articlesCommand.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        var job = new Job
+                        {
+                            Id = reader.GetInt32("id"),
+                            Position = reader.GetString("position"),
+                            Issuer = string.Concat(reader.GetString("name"), " ", reader.GetString("lastname")),
+                            IssuerId = reader.GetInt32("user_id"),
+                            Multimedia = reader.GetString("multimedia"),
+                            Created_at = reader.GetString("created_at"),
+                            Topics = reader["topics"] != DBNull.Value
+                                ? reader.GetString("topics").Split(',').Select(topic => topic.Trim()).ToList()
+                                : new List<string>()
+                        };
+
+                        // Add the article to the list
+                        jobs.Add(job);
+                    }
+                }
+            }
+        }
+
+        return jobs;
+    }
+
+
+
     public async Task<List<object>> SeeWhoApplied(int job_id)
     {
         string resume_id = string.Empty;

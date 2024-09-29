@@ -54,7 +54,7 @@ namespace Backend.Methods
         }
 
 
-        public async Task<List<int>> GetAllUsersIdsList()
+        public async Task<List<int>> GetAllUsersIdsListAsync()
         {
 
             List<int> users = new List<int>(); // List to store only the required fields
@@ -75,6 +75,40 @@ namespace Backend.Methods
                     using (var reader = await command.ExecuteReaderAsync())
                     {
                         while (await reader.ReadAsync())
+                        {
+                            // Create an anonymous object with the required fields
+
+                            int Id = reader.GetInt32("id");
+                            users.Add(Id); // Add the anonymous object to the list
+                        }
+                    }
+                }
+            }
+
+            return users;
+        }
+
+        public List<int> GetAllUsersIdsList()
+        {
+
+            List<int> users = new List<int>(); // List to store only the required fields
+
+            using (var connection = new MySqlConnection(_connectionString))
+            {
+                connection.Open();
+
+                // Query to fetch jobs with author info
+                string query = @"
+                SELECT id
+                FROM user";
+
+                using (var command = new MySqlCommand(query, connection))
+                {
+
+
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
                         {
                             // Create an anonymous object with the required fields
 
@@ -318,6 +352,65 @@ namespace Backend.Methods
             return articleTopics;
         }
 
+        public async Task<List<string>> TopicsFromAppliedJobs(int userId) { 
+            List<string> jobTopics = new List<string>();
+
+            using (var connection = new MySqlConnection(_connectionString))
+            {
+                // Open the connection synchronously
+                await connection.OpenAsync();
+
+                // SQL query to get article IDs from comments table where the user has commented
+                string sqlQuery = $"SELECT DISTINCT job_id FROM user_applies_on_job WHERE user_id = {userId}";
+                List<int> jobIds = new List<int>();
+
+                // Get all article_ids the user has commented on
+                using (var command = new MySqlCommand(sqlQuery, connection))
+                {
+                    using (var reader = await command.ExecuteReaderAsync())
+                    {
+                        while (await reader.ReadAsync())
+                        {
+                            jobIds.Add(reader.GetInt32(0)); // assuming article_id is the first column
+                        }
+                    }
+                }
+
+                if (jobIds.Count > 0)
+                {
+                    // Convert articleIds to a comma-separated string for the next query
+                    string job_ids = string.Join(",", jobIds);
+
+                    // SQL query to get topics from the articles table for the relevant article IDs
+                    string topicQuery = $"SELECT topics FROM job_post WHERE id IN (@JobIdList)";
+                    using (var topicCommand = new MySqlCommand(topicQuery, connection))
+                    {
+                        topicCommand.Parameters.AddWithValue("@JobIdList", job_ids);
+                        using (var topicReader = await topicCommand.ExecuteReaderAsync())
+                        {
+                            while (await topicReader.ReadAsync())
+                            {
+                                // Assuming 'topics' is a comma-separated string of article topics
+                                string topicsData = topicReader.GetString(0);
+
+                                // Split topics by commas and add to the list (remove empty entries)
+                                var topics = topicsData.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries)
+                                                        .Select(t => t.Trim()); // Trim extra spaces
+
+                                jobTopics.AddRange(topics);
+                            }
+                        }
+                    }
+
+                    // Remove any duplicates from the list of article topics
+                    jobTopics = jobTopics.Distinct().ToList();
+                }
+            }
+
+            return jobTopics;
+        }
+
+
         public List<string> TopicsFromViewedArticles(int userId)
         {
             List<string> articleTopics = new List<string>();
@@ -360,7 +453,7 @@ namespace Backend.Methods
                                 string topicsData = topicReader.GetString(0);
 
                                 // Split topics by commas and add to the list (remove empty entries)
-                                var topics = topicsData.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries)
+                                var topics = topicsData.Split(',', StringSplitOptions.RemoveEmptyEntries)
                                                         .Select(t => t.Trim()); // Trim extra spaces
 
                                 articleTopics.AddRange(topics);
@@ -374,6 +467,64 @@ namespace Backend.Methods
             }
 
             return articleTopics;
+        }
+
+        public List<string> TopicsFromViewedJobs(int userId)
+        {
+            List<string> jobTopics = new List<string>();
+
+            using (var connection = new MySqlConnection(_connectionString))
+            {
+                // Open the connection synchronously
+                connection.Open();
+
+                // SQL query to get article IDs from comments table where the user has commented
+                string sqlQuery = $"SELECT DISTINCT job_id FROM user_views_job WHERE user_id = {userId}";
+                List<int> jobIds = new List<int>();
+
+                // Get all article_ids the user has commented on
+                using (var command = new MySqlCommand(sqlQuery, connection))
+                {
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            jobIds.Add(reader.GetInt32(0)); // assuming article_id is the first column
+                        }
+                    }
+                }
+
+                if (jobIds.Count > 0)
+                {
+                    // Convert articleIds to a comma-separated string for the next query
+                    string jobIdList = string.Join(",", jobIds);
+
+                    // SQL query to get topics from the articles table for the relevant article IDs
+                    string topicQuery = $"SELECT topics FROM article WHERE id IN ({jobIdList})";
+                    using (var topicCommand = new MySqlCommand(topicQuery, connection))
+                    {
+                        using (var topicReader = topicCommand.ExecuteReader())
+                        {
+                            while (topicReader.Read())
+                            {
+                                // Assuming 'topics' is a comma-separated string of article topics
+                                string topicsData = topicReader.GetString(0);
+
+                                // Split topics by commas and add to the list (remove empty entries)
+                                var topics = topicsData.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                                                        .Select(t => t.Trim()); // Trim extra spaces
+
+                                jobTopics.AddRange(topics);
+                            }
+                        }
+                    }
+
+                    // Remove any duplicates from the list of article topics
+                    jobTopics = jobTopics.Distinct().ToList();
+                }
+            }
+
+            return jobTopics;
         }
     }
 }

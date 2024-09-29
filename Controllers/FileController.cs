@@ -1,4 +1,5 @@
 ﻿using Backend.Interfaces;
+using Backend.Modules;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 using MimeMapping;
@@ -15,6 +16,12 @@ namespace Backend.Controllers
         public FileController(IApplicationConfiguration appConfig)
         {
             _connectionString = appConfig.connectionString;
+        }
+
+        [HttpGet("allowed/topics")]
+        public async Task<IActionResult> GetTopics()
+        {
+            return Ok(PredefinedInterests.InterestMap.Keys);
         }
         [HttpPost("upload/photo/profile")]
         public async Task<IActionResult> PostPicture([FromForm] IFormFile file)
