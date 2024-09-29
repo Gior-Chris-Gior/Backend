@@ -67,15 +67,15 @@ namespace Backend.Controllers
             if (credentials is null) return Unauthorized("Please fill in Credentials");
             Credentials creds = JsonConvert.DeserializeObject<Credentials>(credentials.ToString());
 
-            (string token, int role) = await _userLoginService.getUser(creds);
+            (string token, int role, int id) = await _userLoginService.getUser(creds);
 
             if (token != "")
             {
-                return Ok(new { token = token, role = role });
+                return Ok(new { token = token, role = role, id = id });
             }
             else
             {
-                return Unauthorized("Not authorized. Wrong PW or Email");
+                return Unauthorized(new { error = "Not authorized. Wrong PW or Email" });
             }
         }
 

@@ -170,7 +170,7 @@ public class GetJob
         {
             await connection.OpenAsync();
             string articleQuery = @"
-        SELECT jp.id as Id, jp.description as Description
+        SELECT jp.id as Id, jp.position as Position
         FROM job_post jp
         WHERE jp.issuer_id = @Id";
             using (var articleCommand = new MySqlCommand(articleQuery, connection))
@@ -184,7 +184,7 @@ public class GetJob
                         object to_add = new
                         {
                             Id = reader.GetInt32("Id"),
-                            Title = reader.GetString("Description"),
+                            Title = reader.GetString("Position"),
 
                         };
                         jobs.Add(to_add);

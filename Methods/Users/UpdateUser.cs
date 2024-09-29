@@ -24,8 +24,8 @@
                UPDATE user
                 SET name = @Name, lastname = @Lastname,
                     interests = @Interests, profile_description = @Profile_description,
-                    profile_picture = @Profile_picture,
-                    password = @Password, phone = @Phone
+                    profile_picture = @Profile_picture, 
+                     password = @Password, phone = @Phone
                 WHERE id = @Id";
 
                 using (var command = new MySqlCommand(query, connection))
@@ -37,8 +37,8 @@
                     command.Parameters.AddWithValue("@Name", user.name);                      
                     command.Parameters.AddWithValue("@Lastname", user.lastname);              
                     command.Parameters.AddWithValue("@Interests", interestsString);             
-                    command.Parameters.AddWithValue("@Profile_description", user.profile_description); 
-                    command.Parameters.AddWithValue("@Profile_picture", user.profile_picture); 
+                    command.Parameters.AddWithValue("@Profile_description", user.profile_description);
+                    command.Parameters.AddWithValue("@Profile_picture", user.profile_picture is  null ? "image.png" : user.profile_picture);
                     command.Parameters.AddWithValue("@Password", user.password);               
                     command.Parameters.AddWithValue("@Phone", user.phone);                     
 

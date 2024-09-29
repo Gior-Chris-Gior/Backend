@@ -8,6 +8,7 @@ using System.Reflection.PortableExecutable;
 using Backend.Methods.Articles;
 using Backend.Methods.Comments;
 using Backend.Methods.Notifications;
+using Backend.Methods;
 
 [Route("api/articles")]
 [ApiController]
@@ -20,6 +21,7 @@ public class ArticlesController : ControllerBase
     private readonly DeleteArticle _deleteArticleService;
     private readonly Like _like;
     private readonly NotisLogService _notificationsLogger;
+    private readonly View _view;
 
     public ArticlesController(IApplicationConfiguration appConfig)
     {
@@ -30,6 +32,7 @@ public class ArticlesController : ControllerBase
         _deleteArticleService = new DeleteArticle(_connectionString);
         _like = new Like(_connectionString);
         _notificationsLogger = new NotisLogService(_connectionString);
+        _view = new View(_connectionString);
     }
 
     [HttpGet("fetch/{id}")]
@@ -62,12 +65,14 @@ public class ArticlesController : ControllerBase
     }
 
 
-    [HttpGet("fetch/random/{limit}")]
-    public async Task<IActionResult> GetArticlesRandom(int limit)
+    [HttpGet("fetch/random/{pageNumber}")]
+    public async Task<IActionResult> GetArticlesRandom(int pageNumber)
     {
-        var articles = await _articleService.GetRandomArticlesAsync(limit);
-        return Ok(JsonConvert.SerializeObject(articles));
+        var articles = await _articleService.GetRandomArticlesAsync(pageNumber);
+        return Ok(articles);
     }
+
+
 
     [HttpGet("fetch/byFriends/{user_id}/{limit}")]
     public async Task<IActionResult> GetArticlesByFriends(int user_id, int limit)
@@ -341,5 +346,24 @@ public class ArticlesController : ControllerBase
     //    return BadRequest("Error updating article");
     //}
 
+    [HttpPost("view/{user_id}/{article_id}")]
+    public async Task<IActionResult> ViewArticle(int user_id, int article_id)
+    {
+
+        var response = await _view.MarkonArticle(user_id, article_id);
+        if (response == 1)
+        {
+            return Ok(new { message = $"User {user_id} viewed article:{article_id} successfully!" });
+        }
+        else if (response == 0)
+        {
+            return Ok(new { message = $"User {user_id} already viewed article:{article_id}..." });
+        }
+        else
+        {
+            return BadRequest(new { error = $"Error when User:{user_id} tries to view article:{article_id}" });
+        }
+
+    }
 
 }

@@ -20,7 +20,7 @@ namespace Backend.Methods.Users
             _secret = secret;
         }
 
-        public async Task<(string, int)> getUser(Credentials creds)
+        public async Task<(string, int, int)> getUser(Credentials creds)
         {
             try
             {
@@ -51,17 +51,17 @@ namespace Backend.Methods.Users
                             IJsonSerializer serializer = new JsonNetSerializer();
                             IBase64UrlEncoder urlEncoder = new JwtBase64UrlEncoder();
                             IJwtEncoder encoder = new JwtEncoder(algorithm, serializer, urlEncoder);
-                            return (encoder.Encode(payload, _secret), role);
+                            return (encoder.Encode(payload, _secret), role, id);
                         }
                         // Wrong credentials
-                        return ("", -1);
+                        return ("", -1, -1);
                     }
                 }
             }
             catch (Exception ex)
             {
                 Console.WriteLine(ex.Message);
-                return ("", -1);
+                return ("", -1, -1);
             }
         }
     }
